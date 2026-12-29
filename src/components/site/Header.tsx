@@ -8,6 +8,7 @@ import styles from './Header.module.css'
 import { LogoMark } from './Logo'
 import { MenuToggle } from './MenuToggle'
 import { NAV_ITEMS, type NavKey } from './nav'
+import { ThemeToggle } from './ThemeToggle'
 
 type Props = {
   active?: NavKey
@@ -55,6 +56,7 @@ export function Header({
         </nav>
 
         <div className={styles.actions}>
+          <ThemeToggle />
           {lang && (
             <a
               href={lang}

@@ -42,13 +42,13 @@
   border-color: var(--line);
 }
 .inverse {
-  background: var(--on-ink);
-  color: var(--ink);
+  background: var(--on-band);
+  color: var(--band);
 }
 .ghostInverse {
   background: transparent;
-  color: var(--on-ink);
-  border-color: var(--muted);
+  color: var(--on-band);
+  border-color: var(--on-band-muted);
 }
 
 .arrow {
@@ -73,7 +73,7 @@
 }
 .inverse:focus-visible,
 .ghostInverse:focus-visible {
-  outline-color: var(--on-ink);
+  outline-color: var(--on-band);
 }
 .button:disabled,
 .button[aria-disabled='true'] {

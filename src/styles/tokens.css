@@ -7,33 +7,49 @@
  *   утас < 640px · tablet 640–1023px · desktop ≥ 1024px · header-ийн бүтэн цэс ≥ 1120px
  */
 :root {
-  /* — Өнгө: суурь — */
-  --bg: #f3f0e8; /* хуудасны дэвсгэр */
-  --surface: #e9e4d8; /* хэсгийн дэвсгэр, идэвхтэй цэс */
-  --card: #fbfaf6; /* карт, маягт */
-  --line: #d6d0c2; /* зураас, хүрээ (чимэглэл) */
-  --line-strong: #8a8478; /* маягтын хүрээ: тодрол ≥ 3:1 */
-  --ink: #15171a; /* үндсэн текст, footer тууз */
-  --muted: #4a4e55; /* туслах текст */
-  --on-ink: #f3f0e8; /* бараан дэвсгэр дээрх текст */
-  --on-ink-muted: #a9acb2; /* бараан дэвсгэр дээрх туслах текст */
-  --on-ink-line: #3a3d42; /* бараан дэвсгэр дээрх зураас */
-  --focus: #2348e8; /* фокусын хүрээ */
-  --danger: #b0301c; /* алдааны текст: тодрол ≥ 4.5:1 */
-  --hover-row: rgb(233 228 216 / 0.65);
+  /*
+   * Өнгөний горим: анхдагчаар төхөөрөмжийн тохиргоог дагана (color-scheme: light dark).
+   * Хэрэглэгч сонговол html[data-theme=light|dark] (layout-ийн inline скрипт эхний зурагдалтаас өмнө).
+   * Өнгө бүр light-dark(цайвар, бараан) — нэг газар, давхардалгүй.
+   */
+  color-scheme: light dark;
 
-  /* — Өнгө: ангилал (админаас ангиллын өнгийг солиход inline --cat-* дарж бичнэ) — */
-  --cat-system: #2348e8;
-  --cat-system-bg: #e3e8fd;
+  /* — Өнгө: суурь — */
+  --bg: light-dark(#f3f0e8, #111214); /* хуудасны дэвсгэр */
+  --surface: light-dark(#e9e4d8, #1a1c1f); /* хэсгийн дэвсгэр, идэвхтэй цэс */
+  --card: light-dark(#fbfaf6, #1d1f23); /* карт, маягт */
+  --line: light-dark(#d6d0c2, #2c2f34); /* зураас, хүрээ (чимэглэл) */
+  --line-strong: light-dark(#8a8478, #74787f); /* маягтын хүрээ: тодрол ≥ 3:1 */
+  --ink: light-dark(#15171a, #ece8de); /* үндсэн текст, үндсэн товчны дэвсгэр */
+  --muted: light-dark(#4a4e55, #a7aab0); /* туслах текст */
+  --on-ink: light-dark(#f3f0e8, #111214); /* --ink дэвсгэр дээрх текст */
+  --focus: light-dark(#2348e8, #7f98ff); /* фокусын хүрээ */
+  --danger: light-dark(#b0301c, #ff8a75); /* алдааны текст: тодрол ≥ 4.5:1 */
+  --hover-row: light-dark(rgb(233 228 216 / 0.65), rgb(255 255 255 / 0.04));
+
+  /* — Footer-ийн бараан тууз (хоёр горимд бараан) — */
+  --band: light-dark(#15171a, #0a0b0c);
+  --on-band: light-dark(#f3f0e8, #ece8de);
+  --on-band-muted: light-dark(#a9acb2, #9a9da3);
+  --on-band-line: light-dark(#3a3d42, #26282c);
+
+  /*
+   * — Өнгө: ангилал — цэг (--cat-x), дэвсгэр (-bg), текст (-text).
+   * Админаас ангиллын өнгийг солиход categoryStyle() inline --cat-*-ийг дарж бичнэ
+   * (бараан хувилбарыг src/lib/contrast.ts darkCategory() автоматаар гаргана).
+   */
+  --cat-system: light-dark(#2348e8, #3d5eeb);
+  --cat-system-text: light-dark(#2348e8, #7b91f1);
+  --cat-system-bg: light-dark(#e3e8fd, #1e2646);
   --cat-map: #1f7a4d;
-  --cat-map-text: #1c7046; /* дэвсгэр дээрх текст: тодрол ≥ 4.5:1 */
-  --cat-map-bg: #ddede3;
+  --cat-map-text: light-dark(#1c7046, #6ba78a);
+  --cat-map-bg: light-dark(#ddede3, #1d2f2b);
   --cat-game: #d9412b;
-  --cat-game-text: #a82e1b; /* дэвсгэр дээрх текст: тодрол ≥ 4.5:1 */
-  --cat-game-bg: #f8e1dc;
+  --cat-game-text: light-dark(#a82e1b, #e57e6f);
+  --cat-game-bg: light-dark(#f8e1dc, #3f2524);
   --cat-content: #b7791f;
-  --cat-content-text: #8a5a12; /* шар өнгө текстэнд бүдэг тул бараан хувилбар */
-  --cat-content-bg: #f4e8d2;
+  --cat-content-text: light-dark(#8a5a12, #c89955);
+  --cat-content-bg: light-dark(#f4e8d2, #392f22);
 
   /* — Төслийн төлөвийн цэг — */
   --status-live: var(--cat-map);
@@ -104,11 +120,19 @@
   --dur-page: 400ms;
   --dur-slow: 600ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --lift-shadow: 0 10px 24px -14px rgb(21 23 26 / 0.55);
+  --lift-shadow: 0 10px 24px -14px light-dark(rgb(21 23 26 / 0.55), rgb(0 0 0 / 0.9));
 
   /* — Давхарга — */
   --z-header: 30;
   --z-skip: 50;
+}
+
+/* Хэрэглэгчийн сонголт системийн тохиргоог дарна. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @media (min-width: 640px) {
