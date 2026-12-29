@@ -3,6 +3,7 @@
 import { Button, PublishButton } from '@payloadcms/ui'
 import type { PublishButtonClientProps } from 'payload'
 
+import { useCanPublish } from './useCanPublish'
 import { useProjectCompleteness } from './useProjectCompleteness'
 
 /**
@@ -11,6 +12,14 @@ import { useProjectCompleteness } from './useProjectCompleteness'
  */
 export function ProjectPublishButton(props: PublishButtonClientProps) {
   const { complete, done, total, mediaErrors } = useProjectCompleteness()
+  const canPublish = useCanPublish()
+  if (!canPublish) {
+    return (
+      <Button buttonStyle="primary" disabled size="medium" tooltip="Редактор эсвэл админ нийтэлнэ">
+        Нийтлэх эрхгүй
+      </Button>
+    )
+  }
   if (complete) return <PublishButton {...props} />
   const missing = total - done + mediaErrors.length
   return (

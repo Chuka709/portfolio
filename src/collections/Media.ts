@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 
-import { isStaff } from '@/access'
+import { isPublisher, isWriter } from '@/access'
 import { RASTER_MIME_TYPES, SVG_MIME_TYPE, VIDEO_MIME_TYPES } from '@/lib/projectTemplate'
 import { sanitizeSvg, SvgSanitizeError } from '@/lib/svgSanitize'
 
@@ -59,9 +59,9 @@ export const Media: CollectionConfig = {
   access: {
     // Нийтийн сайтад зураг харагдах ёстой; бичих эрх зөвхөн ажилтанд.
     read: () => true,
-    create: isStaff,
-    update: isStaff,
-    delete: isStaff,
+    create: isWriter,
+    update: isWriter,
+    delete: isPublisher,
   },
   fields: [
     {

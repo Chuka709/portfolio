@@ -16,6 +16,8 @@ import { Users } from './collections/Users'
 import { Brand } from './globals/Brand'
 import { Navigation } from './globals/Navigation'
 import { SiteSettings } from './globals/SiteSettings'
+import { hasRole } from './access'
+import { isCronRequest } from './lib/cron'
 import { env } from './lib/env'
 
 const filename = fileURLToPath(import.meta.url)
@@ -68,6 +70,15 @@ export default buildConfig({
   upload: {
     limits: { fileSize: 8 * 1024 * 1024 },
     abortOnLimit: true,
+  },
+  // Товлосон нийтлэл (schedulePublish): Vercel Cron `/api/payload-jobs/run`-ийг CRON_SECRET-ээр дуудна.
+  jobs: {
+    access: {
+      run: ({ req }) => hasRole(req.user, 'admin') || isCronRequest(req.headers),
+      queue: ({ req }) => hasRole(req.user, 'admin', 'editor'),
+      cancel: ({ req }) => hasRole(req.user, 'admin', 'editor'),
+    },
+    deleteJobOnComplete: true,
   },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({

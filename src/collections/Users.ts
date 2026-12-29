@@ -1,7 +1,7 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { APIError, Forbidden } from 'payload'
 
-import { adminOrSelf, hasRole, isAdmin, isAdminField, ROLES } from '@/access'
+import { adminOrSelf, hasRole, isAdmin, isAdminField, ROLE_LABELS, ROLES } from '@/access'
 
 const MIN_PASSWORD_LENGTH = 12
 
@@ -60,8 +60,8 @@ export const Users: CollectionConfig = {
     },
   },
   access: {
-    // Admin хэсэгт зөвхөн admin, editor нэвтэрнэ.
-    admin: ({ req }) => hasRole(req.user, 'admin', 'editor'),
+    // Admin хэсэгт зөвхөн бүртгэлтэй үүрэгтэй хэрэглэгч нэвтэрнэ.
+    admin: ({ req }) => hasRole(req.user, ...ROLES),
     create: isAdmin,
     read: adminOrSelf,
     update: adminOrSelf,
@@ -86,10 +86,7 @@ export const Users: CollectionConfig = {
       required: true,
       defaultValue: ['editor'],
       saveToJWT: true,
-      options: ROLES.map((role) => ({
-        label: role === 'admin' ? 'Админ' : 'Редактор',
-        value: role,
-      })),
+      options: ROLES.map((role) => ({ label: ROLE_LABELS[role], value: role })),
       access: {
         // Хэрэглэгч өөрийн үүргийг өсгөж чадахгүй.
         create: isAdminField,

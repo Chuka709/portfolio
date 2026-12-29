@@ -11,6 +11,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { RolePublishButton as RolePublishButton_6207c6c49ad5eda08b7ec602fac45dae } from '../../../components/admin/RolePublishButton'
 import { ProjectCompleteness as ProjectCompleteness_a91520757c6b0750f8019bcff5e8c016 } from '../../../components/admin/ProjectCompleteness'
 import { ProjectPublishButton as ProjectPublishButton_add3601a94ab790d301acc46e5026a9d } from '../../../components/admin/ProjectPublishButton'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -42,6 +43,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/RolePublishButton#RolePublishButton": RolePublishButton_6207c6c49ad5eda08b7ec602fac45dae,
   "/components/admin/ProjectCompleteness#ProjectCompleteness": ProjectCompleteness_a91520757c6b0750f8019bcff5e8c016,
   "/components/admin/ProjectPublishButton#ProjectPublishButton": ProjectPublishButton_add3601a94ab790d301acc46e5026a9d,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,

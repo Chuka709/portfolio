@@ -1,7 +1,7 @@
 import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 
-import { isStaff, publishedOrStaff } from '@/access'
+import { authorsSaveDraftsOnly, isPublisher, isStaff, isWriter, publishedOrStaff } from '@/access'
 import { slugField } from '@/fields/slug'
 import { httpsUrlField } from '@/fields/url'
 import { enforceProjectTemplate } from '@/hooks/enforceProjectTemplate'
@@ -62,17 +62,18 @@ export const Projects: CollectionConfig = {
   },
   access: {
     read: publishedOrStaff,
-    create: isStaff,
-    update: isStaff,
-    delete: isStaff,
+    create: isWriter,
+    update: isWriter,
+    delete: isPublisher,
     readVersions: isStaff,
   },
   versions: {
-    drafts: { autosave: { interval: 2000 }, schedulePublish: false },
+    drafts: { autosave: { interval: 2000 }, schedulePublish: true },
     maxPerDoc: 30,
   },
   defaultSort: 'order',
   hooks: {
+    beforeOperation: [authorsSaveDraftsOnly],
     beforeValidate: [limitFeatured],
     beforeChange: [enforceProjectTemplate],
     afterChange: [

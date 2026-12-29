@@ -5,13 +5,13 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
-import { hasRole } from '@/access'
+import { hasRole, ROLES } from '@/access'
 import { LivePreviewRefresh } from '@/components/blocks/LivePreviewRefresh'
 import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import { isLocale } from '@/lib/pagePaths'
 
 /**
- * Админы Live Preview: хуудасны НООРГИЙГ зөвхөн нэвтэрсэн админ, редакторт харуулна.
+ * Админы Live Preview: хуудасны НООРГИЙГ зөвхөн нэвтэрсэн ажилтанд (админ, редактор, зохиогч, үзэгч) харуулна.
  * Нэвтрээгүй бол 404 (хуудас байгаа эсэхийг ч илчлэхгүй). Кэшлэхгүй, индекслэхгүй.
  */
 export const dynamic = 'force-dynamic'
@@ -37,7 +37,7 @@ export default async function PagePreview({
 
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!hasRole(user, 'admin', 'editor')) notFound()
+  if (!hasRole(user, ...ROLES)) notFound()
 
   const { docs } = await payload.find({
     collection: 'pages',

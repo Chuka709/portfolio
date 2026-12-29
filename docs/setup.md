@@ -42,6 +42,7 @@ ADMIN_EMAIL='таны имэйл' ADMIN_PASSWORD='12+ тэмдэгт' pnpm seed
 | `NEXT_PUBLIC_SERVER_URL`                                               | `https://<төсөл>.vercel.app` (дараа нь домэйн) | хоосон (Vercel-ийн хаягийг өөрөө авна) |
 | `S3_BUCKET`                                                            | `media`                                        | `media`                                |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | prod-ийн                                       | dev-ийн                                |
+| `CRON_SECRET`                                                          | `openssl rand -hex 32` (шинэ)                  | өөр шинэ утга                          |
 
 4. Settings → **Deployment Protection**: Preview-д Vercel Authentication асаалттай байлгана.
 5. Vercel бүртгэлд 2FA асаана.
@@ -52,3 +53,10 @@ ADMIN_EMAIL='таны имэйл' ADMIN_PASSWORD='12+ тэмдэгт' pnpm seed
 
 - Settings → Branches: `main`-д **branch protection** (PR заавал, CI ногоон байх).
 - Dependabot alerts, security updates асаана (Settings → Code security).
+
+## Товлосон нийтлэл (Vercel Cron)
+
+`vercel.json` нь `/api/payload-jobs/run`-ийг өдөрт нэг удаа (УБ-ын 06:00) дуудна; Vercel нь `CRON_SECRET`-ийг
+`Authorization: Bearer`-ээр автоматаар илгээнэ, өөр хэн ч ажиллуулж чадахгүй. Hobby багц өдөрт нэгээс олон cron
+зөвшөөрдөггүй тул анхдагч нь өдөр бүр. Pro багцтай бол `schedule`-ийг `*/5 * * * *` болгоход 5 минутын нарийвчлалтай
+болно. Яаралтай бол админ хэрэглэгч `/api/payload-jobs/run`-ийг нэвтэрсэн үедээ нээж ажиллуулж болно.

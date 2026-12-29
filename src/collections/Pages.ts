@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isStaff, publishedOrStaff } from '@/access'
+import { authorsSaveDraftsOnly, isPublisher, isStaff, isWriter, publishedOrStaff } from '@/access'
 import { PAGE_BLOCKS } from '@/blocks'
 import { seoGroup } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
@@ -39,19 +39,23 @@ export const Pages: CollectionConfig = {
       breakpoints: LIVE_PREVIEW_BREAKPOINTS,
     },
     preview: (doc, { locale }) => previewPath('pages', doc?.slug, locale),
+    components: {
+      edit: { PublishButton: '/components/admin/RolePublishButton#RolePublishButton' },
+    },
   },
   access: {
     read: publishedOrStaff,
-    create: isStaff,
-    update: isStaff,
-    delete: isStaff,
+    create: isWriter,
+    update: isWriter,
+    delete: isPublisher,
     readVersions: isStaff,
   },
   versions: {
-    drafts: { autosave: { interval: 1500 } },
+    drafts: { autosave: { interval: 1500 }, schedulePublish: true },
     maxPerDoc: 30,
   },
   hooks: {
+    beforeOperation: [authorsSaveDraftsOnly],
     afterChange: [
       revalidateCollection('pages', (doc) =>
         typeof doc.slug === 'string' ? pagePath(doc.slug) : undefined,

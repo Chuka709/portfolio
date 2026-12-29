@@ -32,6 +32,7 @@ jobs:
       # Зөвхөн CI-ийн түр DB-д зориулсан утга; жинхэнэ нууц биш.
       DATABASE_URI: postgres://postgres:postgres@localhost:5432/portfolio_test
       PAYLOAD_SECRET: ci-only-not-a-secret-0123456789abcdef0123456789
+      CRON_SECRET: ci-only-cron-not-a-secret-0123456789abcdef0123
       NEXT_PUBLIC_SERVER_URL: http://localhost:3100
       REQUIRE_S3: 'false'
       NEXT_TELEMETRY_DISABLED: '1'

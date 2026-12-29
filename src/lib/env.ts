@@ -17,6 +17,12 @@ if (isProd && secret.length < 32) {
   throw new Error('PAYLOAD_SECRET дор хаяж 32 тэмдэгт байна (openssl rand -hex 32).')
 }
 
+// Товлосон нийтлэлийг ажиллуулах Vercel Cron-ын нууц (docs/cms.md).
+const cronSecret = process.env.CRON_SECRET || ''
+if (isProd && process.env.REQUIRE_CRON !== 'false' && cronSecret.length < 32) {
+  throw new Error('CRON_SECRET дор хаяж 32 тэмдэгт байна (openssl rand -hex 32).')
+}
+
 const s3 = {
   bucket: process.env.S3_BUCKET || '',
   endpoint: process.env.S3_ENDPOINT || '',
