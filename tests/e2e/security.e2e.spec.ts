@@ -89,3 +89,18 @@ test('брэндийн өнгө өөрчлөөгүй үед нэмэлт style �
   const html = await (await request.get('/')).text()
   expect(html).not.toContain('--brand-')
 })
+
+test('товлосон нийтлэлийн cron зөвхөн нууцтай дуудлагад ажиллана', async ({ request }) => {
+  const anon = await request.get('/api/payload-jobs/run?queue=default')
+  expect([401, 403]).toContain(anon.status())
+  const wrong = await request.get('/api/payload-jobs/run?queue=default', {
+    headers: { authorization: 'Bearer wrong-secret-wrong-secret-wrong-secret' },
+  })
+  expect([401, 403]).toContain(wrong.status())
+  const secret = process.env.CRON_SECRET
+  test.skip(!secret, 'CRON_SECRET тохируулаагүй')
+  const ok = await request.get('/api/payload-jobs/run?queue=default', {
+    headers: { authorization: `Bearer ${secret}` },
+  })
+  expect(ok.status()).toBe(200)
+})

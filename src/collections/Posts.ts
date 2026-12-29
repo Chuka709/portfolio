@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isStaff, publishedOrStaff } from '@/access'
+import { authorsSaveDraftsOnly, isPublisher, isStaff, isWriter, publishedOrStaff } from '@/access'
 import { slugField } from '@/fields/slug'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 
@@ -11,17 +11,21 @@ export const Posts: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedAt', '_status'],
     group: 'Контент',
+    components: {
+      edit: { PublishButton: '/components/admin/RolePublishButton#RolePublishButton' },
+    },
   },
   access: {
     read: publishedOrStaff,
-    create: isStaff,
-    update: isStaff,
-    delete: isStaff,
+    create: isWriter,
+    update: isWriter,
+    delete: isPublisher,
     readVersions: isStaff,
   },
-  versions: { drafts: { autosave: { interval: 2000 } }, maxPerDoc: 30 },
+  versions: { drafts: { autosave: { interval: 2000 }, schedulePublish: true }, maxPerDoc: 30 },
   defaultSort: '-publishedAt',
   hooks: {
+    beforeOperation: [authorsSaveDraftsOnly],
     afterChange: [
       revalidateCollection('posts', (doc) =>
         typeof doc.slug === 'string' ? `/notes/${doc.slug}` : undefined,
