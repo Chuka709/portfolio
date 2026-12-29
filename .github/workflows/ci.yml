@@ -76,7 +76,32 @@ jobs:
       - name: E2E-ийн жишээ өгөгдөл (static хуудас үүнээс үүснэ)
         run: pnpm fixtures:e2e
 
-      - run: pnpm build
+      - name: Build
+        id: build
+        run: pnpm build
 
       - name: HTTP шалгалт (аюулгүйн толгой, JS хэмжээ)
         run: pnpm test:e2e
+
+      - name: Хөтчийн шалгалт (Chrome, 3 өргөн, 2 хэл, 2 горим)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm test:browser
+
+      - name: Lighthouse (утас ба desktop)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          pnpm start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100 >/dev/null && break; sleep 1; done
+          CHROME_PATH="$(command -v google-chrome)" pnpm lighthouse
+
+      - name: Дэлгэцийн зураг, Lighthouse-ийн тайлан
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-report
+          path: |
+            test-results/screens
+            test-results/lighthouse
+            test-results/**/*.png
+          retention-days: 14
+          if-no-files-found: ignore

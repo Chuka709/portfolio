@@ -1,0 +1,192 @@
+import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+
+/**
+ * Жинхэнэ Chrome дээрх шалгалт (5-р шат). Өгөгдөл: tests/fixtures/e2e.ts.
+ * Хуудас бүрийг 3 өргөнөөр, цайвар ба бараан горимоор нээж:
+ *  - консолын алдаа (CSP зөрчил, hydration, JS алдаа) байхгүй,
+ *  - хэвтээ гүйлгээ (агуулга дэлгэцээс гарах) байхгүй,
+ *  - бүтэн хуудасны зургийг test-results/screens/-д хадгална (CI artifact, нүдэн шалгалтад).
+ */
+const PAGES = [
+  ['home', '/'],
+  ['work', '/work'],
+  ['case', '/work/nomada'],
+  ['case-2', '/work/trap-mail'],
+  ['notes', '/notes'],
+  ['note', '/notes/supabase-free-tier'],
+  ['contact', '/contact'],
+  ['about', '/about'],
+  ['404', '/no-such-page'],
+  ['en-home', '/en'],
+  ['en-work', '/en/work'],
+  ['en-case', '/en/work/nomada'],
+  ['en-notes', '/en/notes'],
+  ['en-contact', '/en/contact'],
+  ['en-about', '/en/about'],
+] as const
+
+const WIDTHS = [
+  ['mobile', { width: 375, height: 812 }],
+  ['tablet', { width: 768, height: 1024 }],
+  ['desktop', { width: 1440, height: 900 }],
+] as const
+
+const THEMES = ['light', 'dark'] as const
+
+function watchConsole(page: Page) {
+  const errors: string[] = []
+  page.on('console', (m: ConsoleMessage) => {
+    if (m.type() !== 'error') return
+    // 404 хуудас өөрөө 404 статустай; түүний ачааллын мэдэгдлийг алгасна.
+    if (/Failed to load resource: the server responded with a status of 404/.test(m.text())) return
+    errors.push(m.text())
+  })
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  return errors
+}
+
+for (const theme of THEMES) {
+  for (const [wName, viewport] of WIDTHS) {
+    test.describe(`${theme} · ${wName}`, () => {
+      test.use({ viewport, colorScheme: theme, reducedMotion: 'reduce' })
+      for (const [name, path] of PAGES) {
+        test(`${name} ${path}`, async ({ page }) => {
+          const errors = watchConsole(page)
+          const res = await page.goto(path, { waitUntil: 'load' })
+          expect(res?.status()).toBe(name === '404' ? 404 : 200)
+          await page.evaluate(() => document.fonts.ready)
+          // Lazy зургийг ачаалуулахын тулд доош гүйлгээд буцна.
+          await page.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 600) {
+              window.scrollTo(0, y)
+              await new Promise((r) => setTimeout(r, 30))
+            }
+            window.scrollTo(0, 0)
+          })
+          await page.waitForLoadState('networkidle')
+          const overflow = await page.evaluate(() => {
+            const vw = document.documentElement.clientWidth
+            const wide = [...document.querySelectorAll<HTMLElement>('body *')]
+              .filter((el) => {
+                const r = el.getBoundingClientRect()
+                return r.width > 0 && (r.right > vw + 1 || r.left < -1)
+              })
+              .filter((el) => !el.closest('[aria-hidden="true"], .sr-only, [hidden]'))
+              .slice(0, 5)
+              .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80))
+            return { scroll: document.documentElement.scrollWidth - vw, wide }
+          })
+          await page.screenshot({
+            path: `test-results/screens/${theme}/${wName}/${name}.png`,
+            fullPage: true,
+            animations: 'disabled',
+          })
+          expect(
+            overflow.scroll,
+            `хэвтээ гүйлгээ: ${overflow.wide.join(', ')}`,
+          ).toBeLessThanOrEqual(0)
+          expect(errors, 'консолын алдаа').toEqual([])
+        })
+      }
+    })
+  }
+}
+
+test.describe('харилцаа', () => {
+  test('утасны цэс нээгдэж, Escape-ээр хаагдана', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/')
+    const button = page.locator('button[aria-controls="site-menu"]')
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await button.click()
+    await expect(page.locator('#site-menu')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#site-menu')).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+
+  test('горимын товч бараан ↔ цайвар сольж, дахин ачаалахад хадгална', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/')
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    const light = await bg()
+    await page.getByRole('button', { name: 'Бараан горим руу шилжих' }).click()
+    await expect.poll(bg).not.toBe(light)
+    await page.reload()
+    await expect.poll(bg).not.toBe(light)
+  })
+
+  test('анхдагч горим нь төхөөрөмжийнх', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/')
+    const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    await page.emulateMedia({ colorScheme: 'light' })
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+      .not.toBe(dark)
+  })
+
+  test('Төслүүд: шүүлтүүр ба харагдац', async ({ page }) => {
+    await page.goto('/work')
+    const filters = page.getByRole('group', { name: 'Ангиллаар шүүх' })
+    await expect(filters).toBeVisible()
+    const buttons = filters.getByRole('button')
+    expect(await buttons.count()).toBeGreaterThan(1)
+    await buttons.nth(1).click()
+    await expect(page).toHaveURL(/cat=/)
+  })
+
+  test('«хөдөлгөөн багасгах»: системийн тохиргоогоор анимэшн зогсоно', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll('*')]
+        .map((el) => getComputedStyle(el).animationName)
+        .filter((n) => n && n !== 'none'),
+    )
+    expect(names).toEqual([])
+  })
+
+  test('«хөдөлгөөн багасгах»: footer-ийн сонголт хадгалагдана', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await page.getByLabel('Хөдөлгөөнийг багасгах').check()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce')
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll('*')]
+        .map((el) => getComputedStyle(el).animationName)
+        .filter((n) => n && n !== 'none'),
+    )
+    expect(names).toEqual([])
+  })
+})
+
+test.describe('JS-гүй', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const path of ['/', '/work', '/work/nomada', '/contact', '/en']) {
+    test(`${path}: агуулга харагдана`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.locator('h1').first()).toBeVisible()
+      // Доош гүйлгэж scroll-оор гарч ирэх хэсгүүдийг идэвхжүүлээд, нуугдмал (opacity < 1) агуулга үлдсэн эсэх.
+      await page.evaluate(async () => {
+        for (let y = 0; y <= document.body.scrollHeight; y += 300) {
+          window.scrollTo(0, y)
+          await new Promise((r) => setTimeout(r, 20))
+        }
+      })
+      await page.waitForTimeout(1200)
+      const stillHidden = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main h1, main h2, main p, main a')]
+          .filter((el) => el.getBoundingClientRect().width > 0)
+          .filter((el) => {
+            for (let n: HTMLElement | null = el; n; n = n.parentElement)
+              if (Number(getComputedStyle(n).opacity) < 0.99) return true
+            return false
+          })
+          .map((el) => el.textContent?.slice(0, 40)),
+      )
+      expect(stillHidden).toEqual([])
+    })
+  }
+})
