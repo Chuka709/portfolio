@@ -47,9 +47,51 @@ const screens = [
   await createImage(payload, 'Дэлгэц 3', 2880, 1800),
 ]
 
+const lexical = (text: string) => ({
+  root: {
+    type: 'root',
+    format: '' as const,
+    indent: 0,
+    version: 1,
+    direction: 'ltr' as const,
+    children: [
+      {
+        type: 'paragraph',
+        format: '' as const,
+        indent: 0,
+        version: 1,
+        direction: 'ltr' as const,
+        textFormat: 0,
+        children: [
+          { type: 'text', text, format: 0, style: '', mode: 'normal', detail: 0, version: 1 },
+        ],
+      },
+    ],
+  },
+})
+const note = await payload.create({
+  collection: 'posts',
+  data: {
+    title: 'Supabase-ийн үнэгүй багцад багтаах',
+    slug: 'supabase-free-tier',
+    excerpt: 'Ачааллыг бага байлгах арга',
+    publishedAt: '2026-12-20T00:00:00.000Z',
+    content: lexical('Үг '.repeat(450) + '<script>alert(1)</script>'),
+    _status: 'published',
+  },
+  overrideAccess: true,
+})
+await payload.create({
+  collection: 'posts',
+  data: { title: 'Нууц тэмдэглэл', slug: 'secret-note', _status: 'draft' },
+  draft: true,
+  overrideAccess: true,
+})
+
 await payload.create({
   collection: 'projects',
   data: completeProject(system.id, cover, screens, {
+    relatedPosts: [note.id],
     featured: true,
     order: 1,
     demoUrl: 'https://example.com/',

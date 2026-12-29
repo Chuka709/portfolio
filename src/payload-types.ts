@@ -654,9 +654,10 @@ export interface Inquiry {
   id: number;
   name: string;
   email: string;
-  intent: 'project' | 'job' | 'other';
+  intent: 'job' | 'project' | 'partner' | 'hi';
   budget?: string | null;
   message: string;
+  ipHash?: string | null;
   handled?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -1316,6 +1317,7 @@ export interface InquiriesSelect<T extends boolean = true> {
   intent?: T;
   budget?: T;
   message?: T;
+  ipHash?: T;
   handled?: T;
   updatedAt?: T;
   createdAt?: T;

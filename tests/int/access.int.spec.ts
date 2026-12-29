@@ -143,7 +143,7 @@ describe('Эрх ба аюулгүй байдал', () => {
     await expect(
       payload.create({
         collection: 'inquiries',
-        data: { name: 'A', email: 'a@test.local', intent: 'other', message: 'hi' },
+        data: { name: 'A', email: 'a@test.local', intent: 'hi', message: 'hi' },
         overrideAccess: false,
       }),
     ).rejects.toThrow()

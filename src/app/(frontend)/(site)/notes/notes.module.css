@@ -1,0 +1,21 @@
+.page {
+  padding-block: var(--space-7) var(--section-y);
+  display: grid;
+  gap: var(--space-4);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-h1);
+}
+.filter {
+  margin-top: var(--space-5);
+}
+.list {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.empty {
+  color: var(--muted);
+}

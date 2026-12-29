@@ -2,6 +2,7 @@ import * as migration_20261229_090748_initial from './20261229_090748_initial'
 import * as migration_20261229_090900_lockdown_public_schema from './20261229_090900_lockdown_public_schema'
 import * as migration_20261229_104022_pages_brand_navigation from './20261229_104022_pages_brand_navigation'
 import * as migration_20261229_114205_roles_schedule_publish from './20261229_114205_roles_schedule_publish'
+import * as migration_20261229_140306_inquiries_contact_form from './20261229_140306_inquiries_contact_form'
 
 export const migrations = [
   {
@@ -23,5 +24,10 @@ export const migrations = [
     up: migration_20261229_114205_roles_schedule_publish.up,
     down: migration_20261229_114205_roles_schedule_publish.down,
     name: '20261229_114205_roles_schedule_publish',
+  },
+  {
+    up: migration_20261229_140306_inquiries_contact_form.up,
+    down: migration_20261229_140306_inquiries_contact_form.down,
+    name: '20261229_140306_inquiries_contact_form',
   },
 ]

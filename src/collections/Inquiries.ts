@@ -1,10 +1,17 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin } from '@/access'
+import { isAdmin, isAdminField } from '@/access'
+
+export const INQUIRY_INTENTS = [
+  { label: 'Ажлын санал', value: 'job', hint: 'Баг, байгууллагад нэгдэх' },
+  { label: 'Төсөл захиалах', value: 'project', hint: 'Вэб, систем, газрын зураг' },
+  { label: 'Хамтран бүтээх', value: 'partner', hint: 'Бүтээгдэхүүн, түншлэл' },
+  { label: 'Зүгээр мэндлэх', value: 'hi', hint: 'Асуулт, санал' },
+] as const
 
 /**
- * Холбоо барих маягтын хүсэлт. Нийтийн API-аар үүсгэхийг хаасан:
- * 4-р шатанд сервер талын action (zod, rate limit, Turnstile) overrideAccess-аар бичнэ.
+ * Холбоо барих маягтын хүсэлт. Нийтийн API-аар үүсгэхийг хаасан: зөвхөн «Холбоо барих»
+ * хуудасны server action (шалгалт, honeypot, IP тутмын хязгаар) overrideAccess-аар бичнэ.
  */
 export const Inquiries: CollectionConfig = {
   slug: 'inquiries',
@@ -28,14 +35,19 @@ export const Inquiries: CollectionConfig = {
       label: 'Зорилго',
       type: 'select',
       required: true,
-      options: [
-        { label: 'Төсөл захиалах', value: 'project' },
-        { label: 'Ажлын санал', value: 'job' },
-        { label: 'Бусад', value: 'other' },
-      ],
+      options: INQUIRY_INTENTS.map(({ label, value }) => ({ label, value })),
     },
-    { name: 'budget', label: 'Төсөв', type: 'text', maxLength: 60 },
+    { name: 'budget', label: 'Төсөв, хугацаа', type: 'text', maxLength: 120 },
     { name: 'message', label: 'Зурвас', type: 'textarea', required: true, maxLength: 2000 },
+    {
+      // IP-г шууд хадгалахгүй: PAYLOAD_SECRET-ээр HMAC хийсэн hash, зөвхөн давтамжийн хязгаарт.
+      name: 'ipHash',
+      type: 'text',
+      index: true,
+      maxLength: 64,
+      access: { read: isAdminField, update: () => false },
+      admin: { hidden: true },
+    },
     {
       name: 'handled',
       label: 'Хариулсан',
