@@ -5,16 +5,9 @@ import { isStaff, publishedOrStaff } from '@/access'
 import { slugField } from '@/fields/slug'
 import { httpsUrlField } from '@/fields/url'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
+import { PROJECT_STATUSES } from '@/lib/projectStatus'
 
-export const PROJECT_STATUSES = [
-  { label: 'Санаа', value: 'idea' },
-  { label: 'Хөгжүүлэлтэд', value: 'in-development' },
-  { label: 'Прототип', value: 'prototype' },
-  { label: 'Ашиглалтад', value: 'in-use' },
-  { label: 'Нийтлэгдэж байна', value: 'publishing' },
-  { label: 'Түр зогссон', value: 'paused' },
-  { label: 'Архив', value: 'archived' },
-] as const
+export { PROJECT_STATUSES } from '@/lib/projectStatus'
 
 const MAX_FEATURED = 3
 
@@ -99,7 +92,7 @@ export const Projects: CollectionConfig = {
               enumName: 'enum_projects_project_status',
               required: true,
               index: true,
-              options: PROJECT_STATUSES.map((s) => ({ ...s })),
+              options: PROJECT_STATUSES.map(({ label, value }) => ({ label, value })),
             },
             {
               name: 'summary',

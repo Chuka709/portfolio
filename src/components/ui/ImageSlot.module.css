@@ -1,0 +1,29 @@
+.slot {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius, var(--radius-img));
+  background: var(--surface);
+  isolation: isolate;
+}
+.slot img {
+  object-fit: cover;
+  transition: transform 800ms var(--ease-out);
+}
+.contain img {
+  object-fit: contain;
+}
+.empty {
+  display: grid;
+  place-items: center;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, var(--line) 14px 15px);
+  color: var(--muted);
+}
+.label {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}

@@ -233,7 +233,7 @@ export interface Category {
   color: string;
   background: string;
   /**
-   * Үндсэн өнгө текстэнд бүдэг бол (жишээ нь шар) бараан хувилбарыг энд.
+   * Үндсэн өнгө дэвсгэр дээрээ бүдэг бол (4.5:1-ээс бага) бараан хувилбарыг энд оруулна.
    */
   textColor?: string | null;
   order?: number | null;
