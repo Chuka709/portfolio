@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { Button } from '@/components/ui/Button'
@@ -7,11 +6,17 @@ import { safeHref } from '@/lib/ui'
 import styles from './Header.module.css'
 import { LogoMark } from './Logo'
 import { MenuToggle } from './MenuToggle'
-import { NAV_ITEMS, type NavKey } from './nav'
+import { NAV_ITEMS } from './nav'
+import { NavLink } from './NavLink'
 import { ThemeToggle } from './ThemeToggle'
 
+type Item = { label: string; href: string }
+
 type Props = {
-  active?: NavKey
+  /** Цэс (CMS-ийн «Цэс» эсвэл кодын анхдагч). */
+  items?: readonly Item[]
+  /** Header-ийн товч. */
+  cta?: Item
   name?: string
   role?: string
   /** Англи хувилбарын холбоос (4-р шатанд next-intl). Өгөхгүй бол товч харагдахгүй. */
@@ -23,35 +28,31 @@ type Props = {
  * Server Component; зөвхөн цэсний товч client (жижиг).
  */
 export function Header({
-  active = 'home',
+  items = NAV_ITEMS,
+  cta = { label: 'Хамтран ажиллах', href: '/contact' },
   name = 'Чука',
   role = 'хөгжүүлэгч',
   altLangHref,
 }: Props) {
-  const current = (key: string) => (key === active ? 'page' : undefined)
   const lang = safeHref(altLangHref)
+  const ctaHref = safeHref(cta.href)
 
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={`${name}, нүүр хуудас`}>
+        <a href="/" className={styles.brand} aria-label={`${name}, нүүр хуудас`}>
           <LogoMark />
           <span className={styles.brandText} aria-hidden="true">
             <span className={styles.brandName}>{name}</span>
             <span className={styles.brandRole}>{role}</span>
           </span>
-        </Link>
+        </a>
 
         <nav className={styles.nav} aria-label="Үндсэн цэс">
-          {NAV_ITEMS.map((n) => (
-            <Link
-              key={n.key}
-              href={n.href}
-              className={styles.navLink}
-              aria-current={current(n.key)}
-            >
+          {items.map((n) => (
+            <NavLink key={n.href} href={n.href} className={styles.navLink}>
               {n.label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
 
@@ -68,26 +69,25 @@ export function Header({
               EN
             </a>
           )}
-          <Button href="/contact" className={styles.cta}>
-            Хамтран ажиллах
-          </Button>
+          {ctaHref && (
+            <Button href={ctaHref} className={styles.cta}>
+              {cta.label}
+            </Button>
+          )}
           <MenuToggle>
-            {NAV_ITEMS.map((n, i) => (
-              <Link
-                key={n.key}
-                href={n.href}
-                className={styles.panelLink}
-                aria-current={current(n.key)}
-              >
+            {items.map((n, i) => (
+              <NavLink key={n.href} href={n.href} className={styles.panelLink}>
                 {n.label}
                 <span className={styles.panelNum} aria-hidden="true">
-                  0{i + 1}
+                  {String(i + 1).padStart(2, '0')}
                 </span>
-              </Link>
+              </NavLink>
             ))}
-            <Button href="/contact" size="lg" block className={styles.panelCta}>
-              Хамтран ажиллах
-            </Button>
+            {ctaHref && (
+              <Button href={ctaHref} size="lg" block className={styles.panelCta}>
+                {cta.label}
+              </Button>
+            )}
           </MenuToggle>
         </div>
       </div>

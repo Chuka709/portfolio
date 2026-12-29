@@ -65,7 +65,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         <a className="skip-link" href="#main">
           Үндсэн агуулга руу
         </a>
-        <main id="main">{children}</main>
+        {children}
       </body>
     </html>
   )

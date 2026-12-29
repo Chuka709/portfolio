@@ -1,0 +1,86 @@
+.page {
+  padding-block: var(--space-7) var(--section-y);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-display);
+}
+.total {
+  font-family: var(--font-mono);
+  font-size: 0.22em;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.groups {
+  margin-top: var(--space-7);
+  display: grid;
+  gap: var(--space-9);
+}
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--cat, var(--ink));
+  align-self: center;
+}
+.groupTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+}
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
+  align-self: center;
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-7) var(--space-5);
+}
+@media (min-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Харагдац: анхдагч нь карт (JS-гүй ч), ViewToggle data-mode="list" тавина. */
+.list {
+  display: none;
+}
+.groups[data-mode='list'] .cards {
+  display: none;
+}
+.groups[data-mode='list'] .list {
+  display: block;
+}

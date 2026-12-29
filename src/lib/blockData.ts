@@ -99,3 +99,22 @@ export const getLatestNotes = unstable_cache(
   ['block-notes'],
   { tags: ['posts'], revalidate: 60 * 60 * 24 },
 )
+
+/** Ангиллууд дарааллаар (Төслүүд хуудасны бүлэг, шүүлтүүр). */
+export const getCategories = unstable_cache(
+  async (locale: Locale): Promise<(CategoryRef & { id: number })[]> => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'categories',
+      locale,
+      depth: 0,
+      limit: 50,
+      sort: 'order',
+      overrideAccess: false,
+      select: { name: true, slug: true, color: true, background: true, textColor: true },
+    })
+    return docs.map((c) => ({ id: c.id, ...category(c as Category)! }))
+  },
+  ['categories'],
+  { tags: ['categories'], revalidate: 60 * 60 * 24 },
+)

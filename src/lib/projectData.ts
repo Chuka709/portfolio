@@ -1,0 +1,38 @@
+import 'server-only'
+
+import config from '@payload-config'
+import { unstable_cache } from 'next/cache'
+import { getPayload } from 'payload'
+
+import type { Locale } from '@/lib/pagePaths'
+import type { Project } from '@/payload-types'
+
+/**
+ * Кейс хуудасны өгөгдөл: зөвхөн нийтлэгдсэн төсөл, depth 1 (медиа, ангилал, тэмдэглэл).
+ * Нийтийн хуудас DB-г зөвхөн build ба ISR-ийн үед уншина; tag-аар шинэчлэгдэнэ.
+ */
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+export const getPublishedProject = unstable_cache(
+  async (slug: string, locale: Locale): Promise<Project | null> => {
+    if (!SLUG_RE.test(slug)) return null
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale,
+      depth: 1,
+      limit: 1,
+      overrideAccess: false,
+      where: { slug: { equals: slug }, _status: { equals: 'published' } },
+      populate: {
+        // Холбоотой тэмдэглэлээс зөвхөн жагсаалтад хэрэгтэйг.
+        posts: { title: true, slug: true, publishedAt: true, _status: true },
+      },
+    })
+    return (docs[0] as Project | undefined) ?? null
+  },
+  ['published-project'],
+  { tags: ['projects', 'categories', 'media', 'posts'], revalidate: 60 * 60 * 24 },
+)
+
+export { formatPeriod } from '@/lib/siteHelpers'

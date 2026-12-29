@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { safeHref } from '@/lib/ui'
@@ -40,7 +39,7 @@ export function NoteRow({
   const valid = !Number.isNaN(date.getTime())
   return (
     <article data-cat={note.category?.slug}>
-      <Link href={safeHref(href) ?? '#'} className={styles.row}>
+      <a href={safeHref(href) ?? '#'} className={styles.row}>
         {valid ? (
           <time className={styles.date} dateTime={date.toISOString()}>
             {dateFmt.format(date)}
@@ -61,7 +60,7 @@ export function NoteRow({
             {note.readingMinutes ? <span>· {note.readingMinutes} мин</span> : null}
           </span>
         </span>
-      </Link>
+      </a>
     </article>
   )
 }

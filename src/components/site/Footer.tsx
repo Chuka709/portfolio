@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { Button } from '@/components/ui/Button'
@@ -11,6 +10,8 @@ import { NAV_ITEMS } from './nav'
 import { ThemeSelect } from './ThemeSelect'
 
 type Props = {
+  /** Footer-ийн цэс (CMS-ийн «Цэс» эсвэл кодын анхдагч). */
+  items?: readonly { label: string; href: string }[]
   name?: string
   /** SiteSettings.email */
   email?: string | null
@@ -22,6 +23,7 @@ type Props = {
 
 /** Хөл хэсэг: урилга, цэс, холбоос, байршил, «хөдөлгөөн багасгах» тохиргоо. */
 export function Footer({
+  items = NAV_ITEMS,
   name = 'Чука',
   email,
   socials,
@@ -55,11 +57,17 @@ export function Footer({
             <h3 id="footer-site" className={styles.colTitle}>
               САЙТ
             </h3>
-            {NAV_ITEMS.map((n) => (
-              <Link key={n.key} href={n.href}>
-                {n.label}
-              </Link>
-            ))}
+            {items.map((n) =>
+              /^https:\/\//i.test(n.href) ? (
+                <a key={n.href} href={n.href} rel="noopener noreferrer">
+                  {n.label}
+                </a>
+              ) : (
+                <a key={n.href} href={n.href}>
+                  {n.label}
+                </a>
+              ),
+            )}
           </nav>
           {links.length > 0 && (
             <div className={styles.col}>

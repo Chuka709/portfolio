@@ -1,0 +1,108 @@
+import { gzipSync } from 'node:zlib'
+
+import { expect, test, type APIRequestContext } from '@playwright/test'
+
+/**
+ * Нийтийн хуудсууд (4-р шат). Өгөгдөл: tests/fixtures/e2e.ts (build-ээс өмнө ажиллана).
+ * HTTP түвшинд: агуулга, static кэш, 404, ноорог алдагдахгүй, metadata, JS хэмжээ.
+ */
+
+async function jsSize(request: APIRequestContext, html: string): Promise<number> {
+  const srcs = [...html.matchAll(/<script(?![^>]*noModule)[^>]*src="([^"]+\.js)"/g)].map(
+    (m) => m[1],
+  )
+  let total = 0
+  for (const src of new Set(srcs)) total += gzipSync(await (await request.get(src)).body()).length
+  return total
+}
+
+const LIMIT = 140 * 1024
+
+/** <a ...> элемент тухайн href-тэй, aria-current="page"-тэй эсэх (атрибутын дараалал хамаагүй). */
+const currentLink = (html: string, href: string) =>
+  [...html.matchAll(/<a\s[^>]*>/g)].some(
+    (m) => m[0].includes(`href="${href}"`) && m[0].includes('aria-current="page"'),
+  )
+
+test('нүүр: header, footer нь админы цэсээс, блокууд, онцлох төсөл', async ({ request }) => {
+  const res = await request.get('/')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['cache-control']).toContain('s-maxage')
+  const html = await res.text()
+  expect(html).toMatch(/<header[^>]*>/)
+  expect(html).toMatch(/<footer[^>]*>/)
+  // Цэс (fixtures): «Миний тухай» нэмэгдсэн, «Тэмдэглэл» (кодын анхдагч) алга; header-ийн товч.
+  expect(html).toMatch(/href="\/about"[^>]*>Миний тухай/)
+  expect(html).toMatch(/href="\/contact"[^>]*>(?:<[^>]+>)*Холбогдох/)
+  expect(html).not.toContain('>Тэмдэглэл<')
+  expect(html).toContain('<h1')
+  expect(html).toContain('href="/work/nomada"')
+  expect(html).not.toContain('secret-draft')
+  expect(html).toMatch(/<link rel="canonical" href="http:\/\/localhost:3100\/?"/)
+})
+
+test('Төслүүд: ангиллаар бүлэглэсэн, шүүлтүүртэй, ноорог харагдахгүй', async ({ request }) => {
+  const res = await request.get('/work')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['cache-control']).toContain('s-maxage')
+  const html = await res.text()
+  expect(html).toContain('aria-label="Ангиллаар шүүх"')
+  expect(html).toContain('aria-label="Харагдах байдал"')
+  expect(html).toMatch(/<section[^>]+data-cat="system"/)
+  expect(html).toMatch(/<section[^>]+data-cat="game"/)
+  expect(html).toContain('href="/work/nomada"')
+  expect(html).toContain('href="/work/trap-mail"')
+  expect(html).not.toContain('secret-draft')
+  // Header-ийн «Төслүүд» идэвхтэй.
+  expect(currentLink(html, '/work')).toBe(true)
+  expect(await jsSize(request, html)).toBeLessThan(LIMIT)
+})
+
+test('кейс: агуулга, мета, замын мөр, дараагийн төсөл, JSON-LD', async ({ request }) => {
+  const res = await request.get('/work/nomada')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['cache-control']).toContain('s-maxage')
+  const html = await res.text()
+  expect(html).toContain('<title>Nomada · ')
+  expect(html).toContain('<link rel="canonical" href="http://localhost:3100/work/nomada"')
+  expect(html).toContain('aria-label="Замын мөр"')
+  expect(html).toContain('href="/work?cat=system"')
+  for (const id of ['problem', 'solution', 'features', 'screens', 'result']) {
+    expect(html).toContain(`id="${id}"`)
+  }
+  // Архитектур бөглөөгүй тул хэсэг ч, агуулгын холбоос ч алга (хоосон хэсэг харуулахгүй).
+  expect(html).not.toContain('id="arch"')
+  expect(html).toContain('href="https://example.com/"')
+  expect(html).toContain('href="/work/trap-mail"')
+  expect(html).toContain('href="/contact?intent=project"')
+  const ld = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(html)
+  expect(ld).not.toBeNull()
+  expect(JSON.parse(ld![1])).toMatchObject({ '@type': 'CreativeWork', name: 'Nomada' })
+  // Нүүр зураг LCP: eager + fetchpriority, srcset-тэй.
+  expect(html).toMatch(
+    /<img[^>]+fetchPriority="high"[^>]*srcSet=|<img[^>]+srcSet=[^>]*fetchPriority="high"/i,
+  )
+  expect(await jsSize(request, html)).toBeLessThan(LIMIT)
+})
+
+test('админаас угсарсан хуудас (/about) блокоор, SEO тайлбартай', async ({ request }) => {
+  const res = await request.get('/about')
+  expect(res.status()).toBe(200)
+  const html = await res.text()
+  expect(html).toContain('<em>тухай</em>')
+  expect(html).toContain('<meta name="description" content="Миний тухай тайлбар"/>')
+  expect(currentLink(html, '/about')).toBe(true)
+  expect(currentLink(html, '/work')).toBe(false)
+})
+
+for (const path of ['/work/secret-draft', '/draft-page', '/no-such-page', '/a/b', '/work/BAD!']) {
+  test(`${path} → 404, индекслэгдэхгүй, ноорог ил гарахгүй`, async ({ request }) => {
+    const res = await request.get(path)
+    expect(res.status()).toBe(404)
+    const html = await res.text()
+    expect(html).toContain('Энэ хуудас')
+    expect(html).toContain('noindex')
+    expect(html).not.toContain('Нууц ноорог')
+    expect(html).not.toContain('Ноорог хуудас')
+  })
+}

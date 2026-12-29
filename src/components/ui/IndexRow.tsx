@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { cssIdent, safeHref } from '@/lib/ui'
@@ -20,7 +19,7 @@ export function IndexList({ children, label }: { children: React.ReactNode; labe
 export function IndexRow({ project, href }: { project: ProjectSummary; href: string }) {
   return (
     <li data-cat={project.category?.slug}>
-      <Link
+      <a
         href={safeHref(href) ?? '#'}
         className={styles.row}
         style={{ viewTransitionName: cssIdent('card', project.slug) }}
@@ -37,7 +36,7 @@ export function IndexRow({ project, href }: { project: ProjectSummary; href: str
           {project.year && <span aria-hidden="true">·</span>}
           {project.year}
         </span>
-      </Link>
+      </a>
     </li>
   )
 }

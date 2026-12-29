@@ -80,7 +80,7 @@ export default function DesignSystemPage() {
 
   return (
     <>
-      <Header active="work" altLangHref="/en" />
+      <Header altLangHref="/en" />
       <div className={`wrap ${styles.page}`}>
         <p className="eyebrow">2-р шат · дизайн систем</p>
         <h1 className="display text-display rise-t" style={{ margin: '12px 0 16px' }}>
