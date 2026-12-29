@@ -1,0 +1,4 @@
+# Жинхэнэ нууц биш: .env.test.example-ийн тестийн жишээ утга (зөвхөн локал тестийн DB-д).
+# Шинэ мөрийг зөвхөн тухайн олдвор хуурамч эсэхийг шалгасны дараа fingerprint-ээр нь нэмнэ.
+1aecc5dd0f0ea1305b1157417ba67cdde874ebe7:.env.test.example:generic-api-key:2
+a703c43c2cc9ce590c8a0aaf4af16ac7c65c4811:.env.test.example:generic-api-key:2
