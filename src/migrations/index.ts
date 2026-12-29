@@ -1,5 +1,6 @@
 import * as migration_20261229_090748_initial from './20261229_090748_initial'
 import * as migration_20261229_090900_lockdown_public_schema from './20261229_090900_lockdown_public_schema'
+import * as migration_20261229_104022_pages_brand_navigation from './20261229_104022_pages_brand_navigation'
 
 export const migrations = [
   {
@@ -11,5 +12,10 @@ export const migrations = [
     up: migration_20261229_090900_lockdown_public_schema.up,
     down: migration_20261229_090900_lockdown_public_schema.down,
     name: '20261229_090900_lockdown_public_schema',
+  },
+  {
+    up: migration_20261229_104022_pages_brand_navigation.up,
+    down: migration_20261229_104022_pages_brand_navigation.down,
+    name: '20261229_104022_pages_brand_navigation',
   },
 ]

@@ -76,3 +76,16 @@ test('урьдчилан ачаалах фонт 2 файл, нийт 120 KB-а�
   console.log(`Урьдчилан ачаалах фонт: ${fonts.length} файл, ${(total / 1024).toFixed(1)} KB`)
   expect(total).toBeLessThan(120 * 1024)
 })
+
+test('урьдчилан харах хуудас нэвтрээгүй хүнд 404, кэшлэгдэхгүй', async ({ request }) => {
+  const res = await request.get('/preview/pages/home?locale=mn')
+  expect(res.status()).toBe(404)
+  expect(res.headers()['cache-control'] ?? '').toMatch(/no-store|no-cache|private/)
+  const bad = await request.get('/preview/pages/..%2F..%2Fadmin')
+  expect(bad.status()).toBe(404)
+})
+
+test('брэндийн өнгө өөрчлөөгүй үед нэмэлт style тэмдэглэгээ алга', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  expect(html).not.toContain('--brand-')
+})

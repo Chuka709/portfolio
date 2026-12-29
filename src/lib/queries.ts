@@ -33,3 +33,18 @@ export const getPublishedProjects = unstable_cache(
   ['published-projects'],
   { tags: ['projects', 'categories'], revalidate: 60 * 60 * 24 },
 )
+
+/** «Брэнд ба SEO» (нийтийн талбар). DB түр алга бол анхдагч утга (брэнд нь чухал бус). */
+export const getBrand = unstable_cache(
+  async () => {
+    try {
+      const payload = await getPayload({ config })
+      return await payload.findGlobal({ slug: 'brand', depth: 1, overrideAccess: false })
+    } catch (error) {
+      console.error('brand: анхдагч утга хэрэглэв', error)
+      return null
+    }
+  },
+  ['brand'],
+  { tags: ['brand', 'media'], revalidate: 60 * 60 * 24 },
+)

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import React from 'react'
 
+import { brandCss } from '@/lib/brand'
+import { getBrand } from '@/lib/queries'
+
 import { manrope, playfair, playfairItalic } from './fonts'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
@@ -8,12 +11,25 @@ import '@/styles/motion.css'
 
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(serverUrl),
-  title: { default: 'Chuka', template: '%s · Chuka' },
-  description: 'Миний бүтээсэн төслүүд: систем, газрын зураг, тоглоом, ном, контент.',
-  // Нээлт хийх хүртэл хайлтын системд индекслүүлэхгүй (6-р шатанд нээнэ).
-  robots: { index: false, follow: false },
+const DEFAULT_TITLE = 'Chuka'
+const DEFAULT_DESCRIPTION = 'Миний бүтээсэн төслүүд: систем, газрын зураг, тоглоом, ном, контент.'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getBrand()
+  const seo = brand?.seo
+  const og = seo?.ogImage && typeof seo.ogImage === 'object' ? seo.ogImage : null
+  const title = seo?.title || DEFAULT_TITLE
+  // Нээлт хүртэл индекслүүлэхгүй: админ «noindex»-ийг санаатай унтраасан үед л нээгдэнэ.
+  const index = seo?.noindex === false
+  return {
+    metadataBase: new URL(serverUrl),
+    title: { default: title, template: `%s · ${title}` },
+    description: seo?.description || DEFAULT_DESCRIPTION,
+    robots: { index, follow: index },
+    openGraph: og?.url
+      ? { images: [{ url: og.sizes?.og?.url ?? og.url, width: 1200, height: 630, alt: og.alt }] }
+      : undefined,
+  }
 }
 
 /**
@@ -32,7 +48,9 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function FrontendLayout({ children }: { children: React.ReactNode }) {
+export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
+  // Зөвхөн #RRGGBB утгаас бүтсэн CSS (brandCss шүүнэ); өөрчлөөгүй бол хоосон.
+  const css = brandCss((await getBrand())?.colors)
   return (
     <html
       lang="mn"
@@ -41,6 +59,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       </head>
       <body>
         <a className="skip-link" href="#main">
