@@ -94,6 +94,13 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:3100 >/dev/null && break; sleep 1; done
           CHROME_PATH="$(command -v google-chrome)" pnpm lighthouse
 
+      - name: OWASP ZAP baseline (идэвхгүй аюулгүйн шалгалт)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          curl -sf http://localhost:3100 >/dev/null || (pnpm start -p 3100 > /tmp/next-zap.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:3100 >/dev/null && break; sleep 1; done
+          ZAP_EXTRA=-I scripts/zap-baseline.sh http://localhost:3100
+
       - name: Дэлгэцийн зураг, Lighthouse-ийн тайлан
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -102,6 +109,7 @@ jobs:
           path: |
             test-results/screens
             test-results/lighthouse
+            test-results/zap
             test-results/**/*.png
             test-results/**/*.jpg
           retention-days: 14

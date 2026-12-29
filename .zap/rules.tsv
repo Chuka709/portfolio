@@ -1,0 +1,2 @@
+# OWASP ZAP baseline-ийн дүрэм: ID<TAB>ACTION<TAB>(тайлбар). ACTION: IGNORE, INFO, WARN, FAIL.
+# Энд бичээгүй дүрэм WARN бөгөөд CI-д WARN ч алдаа болно (зөвхөн зөвшөөрсөн зүйлийг IGNORE).
