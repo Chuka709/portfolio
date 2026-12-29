@@ -9,9 +9,12 @@ import { fileURLToPath } from 'url'
 import { Categories } from './collections/Categories'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Projects } from './collections/Projects'
 import { Users } from './collections/Users'
+import { Brand } from './globals/Brand'
+import { Navigation } from './globals/Navigation'
 import { SiteSettings } from './globals/SiteSettings'
 import { env } from './lib/env'
 
@@ -42,8 +45,8 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · Admin', robots: 'noindex, nofollow' },
   },
-  collections: [Projects, Categories, Posts, Media, Inquiries, Users],
-  globals: [SiteSettings],
+  collections: [Pages, Projects, Categories, Posts, Media, Inquiries, Users],
+  globals: [SiteSettings, Brand, Navigation],
   editor: lexicalEditor(),
   localization: {
     locales: [

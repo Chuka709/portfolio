@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    pages: Page;
     projects: Project;
     categories: Category;
     posts: Post;
@@ -80,6 +81,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    pages: PagesSelect<false> | PagesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
@@ -97,9 +99,13 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('mn' | 'en') | ('mn' | 'en')[];
   globals: {
     'site-settings': SiteSetting;
+    brand: Brand;
+    navigation: Navigation;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    brand: BrandSelect<false> | BrandSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
   };
   locale: 'mn' | 'en';
   widgets: {
@@ -128,6 +134,129 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Блокоор угсардаг хуудас. «home» холбоостой хуудас нүүр хуудас болно.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  layout?:
+    | (
+        | HeroBlock
+        | PathsBlock
+        | FeaturedProjectsBlock
+        | ProjectIndexBlock
+        | NowBlock
+        | LatestNotesBlock
+        | RichTextBlock
+        | CtaBlock
+        | FaqBlock
+        | GalleryBlock
+      )[]
+    | null;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    ogImage?: (number | null) | Media;
+    noindex?: boolean | null;
+  };
+  /**
+   * Латин жижиг үсэг, тоо, зураас. Жишээ: nomada
+   */
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock".
+ */
+export interface HeroBlock {
+  eyebrow?: string | null;
+  /**
+   * Онцлох үгийг *од*-оор хүрээлбэл налуу үсгээр тодорно. Жишээ: систем, *ном* бүтээдэг.
+   */
+  title: string;
+  text?: string | null;
+  primary?: {
+    label?: string | null;
+    /**
+     * Дотоод зам (/work) эсвэл https:// холбоос.
+     */
+    href?: string | null;
+  };
+  secondary?: {
+    label?: string | null;
+    /**
+     * Дотоод зам (/work) эсвэл https:// холбоос.
+     */
+    href?: string | null;
+  };
+  availability?: string | null;
+  showProjectMap?: boolean | null;
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PathsBlock".
+ */
+export interface PathsBlock {
+  heading?: string | null;
+  items: {
+    question: string;
+    label: string;
+    /**
+     * Дотоод зам (/work) эсвэл https:// холбоос.
+     */
+    href: string;
+    id?: string | null;
+  }[];
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'paths';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturedProjectsBlock".
+ */
+export interface FeaturedProjectsBlock {
+  heading: string;
+  source?: ('featured' | 'manual') | null;
+  projects?: (number | Project)[] | null;
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featuredProjects';
 }
 /**
  * Нэгдсэн загварын 14 зүйл (*) бүрэн, зураг бүр зөв хэмжээтэй бол нийтэлж болно. Ноорог хадгалахад заавал биш.
@@ -339,6 +468,178 @@ export interface Post {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectIndexBlock".
+ */
+export interface ProjectIndexBlock {
+  heading: string;
+  excludeFeatured?: boolean | null;
+  link?: {
+    label?: string | null;
+    /**
+     * Дотоод зам (/work) эсвэл https:// холбоос.
+     */
+    href?: string | null;
+  };
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'projectIndex';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NowBlock".
+ */
+export interface NowBlock {
+  heading: string;
+  items: {
+    label: string;
+    text: string;
+    id?: string | null;
+  }[];
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'now';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestNotesBlock".
+ */
+export interface LatestNotesBlock {
+  heading: string;
+  count?: number | null;
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'latestNotes';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlock".
+ */
+export interface RichTextBlock {
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'richText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBlock".
+ */
+export interface CtaBlock {
+  heading: string;
+  text?: string | null;
+  link: {
+    label: string;
+    /**
+     * Дотоод зам (/work) эсвэл https:// холбоос.
+     */
+    href: string;
+  };
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  heading: string;
+  items: {
+    question: string;
+    answer: string;
+    id?: string | null;
+  }[];
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  heading?: string | null;
+  images: {
+    image: number | Media;
+    caption?: string | null;
+    id?: string | null;
+  }[];
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */
 export interface Inquiry {
@@ -405,6 +706,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'projects';
         value: number | Project;
       } | null)
@@ -469,6 +774,261 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
+    | T
+    | {
+        hero?: T | HeroBlockSelect<T>;
+        paths?: T | PathsBlockSelect<T>;
+        featuredProjects?: T | FeaturedProjectsBlockSelect<T>;
+        projectIndex?: T | ProjectIndexBlockSelect<T>;
+        now?: T | NowBlockSelect<T>;
+        latestNotes?: T | LatestNotesBlockSelect<T>;
+        richText?: T | RichTextBlockSelect<T>;
+        cta?: T | CtaBlockSelect<T>;
+        faq?: T | FaqBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        ogImage?: T;
+        noindex?: T;
+      };
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock_select".
+ */
+export interface HeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  text?: T;
+  primary?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  secondary?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  availability?: T;
+  showProjectMap?: T;
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PathsBlock_select".
+ */
+export interface PathsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturedProjectsBlock_select".
+ */
+export interface FeaturedProjectsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  source?: T;
+  projects?: T;
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectIndexBlock_select".
+ */
+export interface ProjectIndexBlockSelect<T extends boolean = true> {
+  heading?: T;
+  excludeFeatured?: T;
+  link?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NowBlock_select".
+ */
+export interface NowBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestNotesBlock_select".
+ */
+export interface LatestNotesBlockSelect<T extends boolean = true> {
+  heading?: T;
+  count?: T;
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlock_select".
+ */
+export interface RichTextBlockSelect<T extends boolean = true> {
+  content?: T;
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBlock_select".
+ */
+export interface CtaBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  link?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock_select".
+ */
+export interface FaqBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock_select".
+ */
+export interface GalleryBlockSelect<T extends boolean = true> {
+  heading?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -745,6 +1305,83 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * Өнгө нь цайвар горимд үйлчилнэ; бараан горимын хувилбарыг сайт тодролыг хангаж автоматаар гаргана. Хоосон бол анхдагч өнгө.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand".
+ */
+export interface Brand {
+  id: number;
+  /**
+   * Хадгалахад тодрол шалгана: текст 4.5:1, фокус 3:1-ээс доош бол хадгалахгүй. Үсгийн хэв тогтмол (Playfair, Manrope).
+   */
+  colors?: {
+    bg?: string | null;
+    surface?: string | null;
+    card?: string | null;
+    ink?: string | null;
+    muted?: string | null;
+    focus?: string | null;
+    danger?: string | null;
+  };
+  logo?: (number | null) | Media;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    ogImage?: (number | null) | Media;
+    /**
+     * Нээлт хүртэл асаалттай байлгана.
+     */
+    noindex?: boolean | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Хоосон бол кодын анхдагч цэс (Төслүүд, Миний тухай, Тэмдэглэл, Холбоо барих).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  /**
+   * Мөрийг чирж эрэмбэлнэ.
+   */
+  header?:
+    | {
+        label: string;
+        /**
+         * Дотоод зам (/work) эсвэл https:// холбоос.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  headerCta?: {
+    label?: string | null;
+    /**
+     * Дотоод зам (/work) эсвэл https:// холбоос.
+     */
+    href?: string | null;
+  };
+  /**
+   * Мөрийг чирж эрэмбэлнэ.
+   */
+  footer?:
+    | {
+        label: string;
+        /**
+         * Дотоод зам (/work) эсвэл https:// холбоос.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
@@ -757,6 +1394,64 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand_select".
+ */
+export interface BrandSelect<T extends boolean = true> {
+  colors?:
+    | T
+    | {
+        bg?: T;
+        surface?: T;
+        card?: T;
+        ink?: T;
+        muted?: T;
+        focus?: T;
+        danger?: T;
+      };
+  logo?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        ogImage?: T;
+        noindex?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  header?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  headerCta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  footer?:
+    | T
+    | {
+        label?: T;
+        href?: T;
         id?: T;
       };
   updatedAt?: T;

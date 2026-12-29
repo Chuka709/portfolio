@@ -10,7 +10,7 @@ export async function getTestPayload(): Promise<Payload> {
 export const PASSWORD = 'correct-horse-battery-1'
 
 export async function resetDb(payload: Payload) {
-  for (const collection of ['projects', 'posts', 'inquiries', 'media', 'users'] as const) {
+  for (const collection of ['pages', 'projects', 'posts', 'inquiries', 'media', 'users'] as const) {
     await payload.delete({ collection, where: { id: { exists: true } }, overrideAccess: true })
   }
 }

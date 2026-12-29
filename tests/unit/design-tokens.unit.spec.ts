@@ -23,6 +23,8 @@ type Mode = 'light' | 'dark'
 function hex(name: string, mode: Mode): string {
   let v = tokens[name]
   for (let i = 0; i < 5 && v?.startsWith('var('); i++) v = tokens[v.slice(4, -1).trim()]
+  // Админы брэндийн өнгөний хувьсагч: var(--brand-x, #анхдагч) → анхдагч утгыг шалгана.
+  v = v?.replace(/var\(--brand-[\w-]+,\s*(#[0-9a-f]{6})\)/gi, '$1')
   const ld = v && /^light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)$/i.exec(v)
   if (ld) v = mode === 'light' ? ld[1] : ld[2]
   if (!v || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`${name} hex биш: ${v}`)

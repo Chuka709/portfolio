@@ -1,0 +1,47 @@
+.section {
+  padding-block: var(--section-y);
+}
+.section[data-bg='surface'] {
+  background: var(--surface);
+}
+.section[data-bg='band'] {
+  background: var(--band);
+  color: var(--on-band);
+  --muted: var(--on-band-muted);
+  --line: var(--on-band-line);
+}
+@media (max-width: 639px) {
+  .hideMobile {
+    display: none;
+  }
+}
+.head {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+}
+
+/* «Зөөлөн»: зөвхөн бүдгэрнэ (байрлал хөдлөхгүй). Хөдөлгөөн багасгахад tokens-ийн хугацаа 0. */
+@keyframes soft-in {
+  from {
+    opacity: 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  .soft {
+    animation: soft-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soft {
+    animation: none;
+  }
+}
+:global(html[data-motion='reduce']) .soft {
+  animation: none;
+}

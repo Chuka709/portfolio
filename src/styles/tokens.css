@@ -11,20 +11,27 @@
    * Өнгөний горим: анхдагчаар төхөөрөмжийн тохиргоог дагана (color-scheme: light dark).
    * Хэрэглэгч сонговол html[data-theme=light|dark] (layout-ийн inline скрипт эхний зурагдалтаас өмнө).
    * Өнгө бүр light-dark(цайвар, бараан) — нэг газар, давхардалгүй.
+   * --brand-* нь админы «Брэнд ба SEO»-оос (src/lib/brand.ts); байхгүй бол энд бичсэн анхдагч.
    */
   color-scheme: light dark;
 
   /* — Өнгө: суурь — */
-  --bg: light-dark(#f3f0e8, #111214); /* хуудасны дэвсгэр */
-  --surface: light-dark(#e9e4d8, #1a1c1f); /* хэсгийн дэвсгэр, идэвхтэй цэс */
-  --card: light-dark(#fbfaf6, #1d1f23); /* карт, маягт */
+  --bg: light-dark(var(--brand-bg, #f3f0e8), #111214); /* хуудасны дэвсгэр */
+  --surface: light-dark(var(--brand-surface, #e9e4d8), #1a1c1f); /* хэсгийн дэвсгэр, идэвхтэй цэс */
+  --card: light-dark(var(--brand-card, #fbfaf6), #1d1f23); /* карт, маягт */
   --line: light-dark(#d6d0c2, #2c2f34); /* зураас, хүрээ (чимэглэл) */
   --line-strong: light-dark(#8a8478, #74787f); /* маягтын хүрээ: тодрол ≥ 3:1 */
-  --ink: light-dark(#15171a, #ece8de); /* үндсэн текст, үндсэн товчны дэвсгэр */
-  --muted: light-dark(#4a4e55, #a7aab0); /* туслах текст */
-  --on-ink: light-dark(#f3f0e8, #111214); /* --ink дэвсгэр дээрх текст */
-  --focus: light-dark(#2348e8, #7f98ff); /* фокусын хүрээ */
-  --danger: light-dark(#b0301c, #ff8a75); /* алдааны текст: тодрол ≥ 4.5:1 */
+  --ink: light-dark(var(--brand-ink, #15171a), #ece8de); /* үндсэн текст, үндсэн товчны дэвсгэр */
+  --muted: light-dark(var(--brand-muted, #4a4e55), #a7aab0); /* туслах текст */
+  --on-ink: light-dark(var(--brand-bg, #f3f0e8), #111214); /* --ink дэвсгэр дээрх текст */
+  --focus: light-dark(
+    var(--brand-focus, #2348e8),
+    var(--brand-focus-dark, #7f98ff)
+  ); /* фокусын хүрээ */
+  --danger: light-dark(
+    var(--brand-danger, #b0301c),
+    var(--brand-danger-dark, #ff8a75)
+  ); /* алдааны текст: тодрол ≥ 4.5:1 */
   --hover-row: light-dark(rgb(233 228 216 / 0.65), rgb(255 255 255 / 0.04));
 
   /* — Footer-ийн бараан тууз (хоёр горимд бараан) — */

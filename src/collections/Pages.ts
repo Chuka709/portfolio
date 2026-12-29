@@ -1,0 +1,92 @@
+import type { CollectionConfig } from 'payload'
+
+import { isStaff, publishedOrStaff } from '@/access'
+import { PAGE_BLOCKS } from '@/blocks'
+import { seoGroup } from '@/fields/seo'
+import { slugField } from '@/fields/slug'
+import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
+import { pagePath, previewPath } from '@/lib/pagePaths'
+
+/** Кодоор хийсэн хуудас, системийн замтай давхцахгүй. */
+export const RESERVED_SLUGS = [
+  'admin',
+  'api',
+  'preview',
+  'work',
+  'projects',
+  'notes',
+  'design-system',
+  'next',
+  'static',
+] as const
+
+const LIVE_PREVIEW_BREAKPOINTS = [
+  { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+  { label: 'Таблет', name: 'tablet', width: 834, height: 1112 },
+  { label: 'Утас', name: 'mobile', width: 390, height: 844 },
+]
+
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  labels: { singular: 'Хуудас', plural: 'Хуудсууд' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    group: 'Контент',
+    description: 'Блокоор угсардаг хуудас. «home» холбоостой хуудас нүүр хуудас болно.',
+    livePreview: {
+      url: ({ data, locale }) => previewPath('pages', data?.slug, locale?.code),
+      breakpoints: LIVE_PREVIEW_BREAKPOINTS,
+    },
+    preview: (doc, { locale }) => previewPath('pages', doc?.slug, locale),
+  },
+  access: {
+    read: publishedOrStaff,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
+    readVersions: isStaff,
+  },
+  versions: {
+    drafts: { autosave: { interval: 1500 } },
+    maxPerDoc: 30,
+  },
+  hooks: {
+    afterChange: [
+      revalidateCollection('pages', (doc) =>
+        typeof doc.slug === 'string' ? pagePath(doc.slug) : undefined,
+      ),
+    ],
+    afterDelete: [revalidateCollectionDelete('pages')],
+  },
+  fields: [
+    {
+      name: 'title',
+      label: 'Нэр',
+      type: 'text',
+      required: true,
+      localized: true,
+      maxLength: 80,
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Блокууд',
+          fields: [
+            {
+              name: 'layout',
+              label: 'Блокууд',
+              type: 'blocks',
+              blocks: PAGE_BLOCKS,
+              maxRows: 20,
+              admin: { initCollapsed: true },
+            },
+          ],
+        },
+        { label: 'SEO', fields: [seoGroup()] },
+      ],
+    },
+    slugField(RESERVED_SLUGS),
+  ],
+}
