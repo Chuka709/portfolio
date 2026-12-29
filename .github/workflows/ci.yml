@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, төрөл, тест, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: portfolio_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Зөвхөн CI-ийн түр DB-д зориулсан утга; жинхэнэ нууц биш.
+      DATABASE_URI: postgres://postgres:postgres@localhost:5432/portfolio_test
+      PAYLOAD_SECRET: ci-only-not-a-secret-0123456789abcdef0123456789
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3100
+      REQUIRE_S3: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Нууц түлхүүр алдагдсан эсэх (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Сангийн аюулгүй байдал
+        run: pnpm audit --prod --audit-level high
+
+      - run: pnpm lint
+      - run: pnpm typecheck
+
+      - name: Supabase-ийн anon, authenticated үүргийг дуурайлгах
+        run: psql -h localhost -U postgres -d portfolio_test -f scripts/db-init/01-supabase-roles.sql
+
+      - name: Migration хоосон DB дээр
+        run: pnpm migrate
+
+      - name: Схем ба migration таарч байгаа эсэх
+        run: pnpm migrate:check
+
+      - name: Интеграцийн тест (эрх, түгжээ, RLS)
+        run: pnpm test:int
+
+      - run: pnpm build
+
+      - name: HTTP шалгалт (аюулгүйн толгой, JS хэмжээ)
+        run: pnpm test:e2e

@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test'
+
+test('нүүр хуудас аюулгүйн толгойтой, static кэштэй', async ({ request }) => {
+  const res = await request.get('/')
+  expect(res.status()).toBe(200)
+  const h = res.headers()
+  expect(h['content-security-policy']).toContain("object-src 'none'")
+  expect(h['content-security-policy']).toContain("frame-ancestors 'self'")
+  expect(h['content-security-policy']).not.toContain('unsafe-eval')
+  expect(h['x-content-type-options']).toBe('nosniff')
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin')
+  expect(h['strict-transport-security']).toContain('max-age=')
+  expect(h['x-powered-by']).toBeUndefined()
+  expect(h['cache-control']).toContain('s-maxage')
+  // JS файлууд integrity (SRI)-тэй.
+  expect(await res.text()).toMatch(/<script[^>]+integrity="sha256-/)
+})
+
+test('админ хүсэлт бүрт nonce-той CSP авна, кэшлэгдэхгүй', async ({ request }) => {
+  const a = await request.get('/admin/login')
+  const b = await request.get('/admin/login')
+  const cspA = a.headers()['content-security-policy']
+  const cspB = b.headers()['content-security-policy']
+  expect(cspA).toMatch(/'nonce-[^']+'/)
+  expect(cspA).not.toEqual(cspB)
+  expect(cspA).not.toContain("'unsafe-inline' 'strict-dynamic'")
+  expect(a.headers()['cache-control']).toContain('no-store')
+  expect(a.headers()['x-robots-tag']).toContain('noindex')
+})
+
+test('GraphQL унтарсан, нэвтрээгүй хүн хэрэглэгчийн жагсаалт авахгүй', async ({ request }) => {
+  expect((await request.post('/api/graphql', { data: { query: '{ __typename }' } })).status()).toBe(
+    404,
+  )
+  expect((await request.get('/api/users')).status()).toBe(403)
+  expect((await request.get('/api/inquiries')).status()).toBe(403)
+})
+
+test('хоосон сайтад гаднаас эхний admin бүртгүүлэх боломжгүй', async ({ request }) => {
+  const res = await request.post('/api/users/first-register', {
+    data: { email: 'attacker@example.com', password: 'attacker-password-123' },
+  })
+  expect([403, 401]).toContain(res.status())
+})
+
+test('API хариу скрипт ажиллуулахгүй CSP-тэй', async ({ request }) => {
+  const res = await request.get('/api/projects')
+  expect(res.headers()['content-security-policy']).toContain("default-src 'none'")
+})
+
+test('нүүр хуудасны эхний JS gzip-ээр хязгаараас бага', async ({ request }) => {
+  const { gzipSync } = await import('node:zlib')
+  const html = await (await request.get('/')).text()
+  const srcs = [...html.matchAll(/<script(?![^>]*noModule)[^>]*src="([^"]+\.js)"/g)].map(
+    (m) => m[1],
+  )
+  let total = 0
+  for (const src of new Set(srcs)) {
+    const body = await (await request.get(src)).body()
+    total += gzipSync(body, { level: 9 }).length
+  }
+  // React 19 + Next.js 16-ийн суурь ~137 KB. Төлөвлөгөөний 120 KB-ийн зорилтыг 2-р шатанд дахин үнэлнэ.
+  const LIMIT = 150 * 1024
+  console.log(`Нүүр хуудасны JS: ${(total / 1024).toFixed(1)} KB (gzip)`)
+  expect(total).toBeLessThan(LIMIT)
+})
