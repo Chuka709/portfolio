@@ -3,7 +3,7 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { baseSecurityHeaders, publicCsp } from './src/lib/securityHeaders'
+import { baseSecurityHeaders, publicCsp, publicIsolationHeaders } from './src/lib/securityHeaders'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
@@ -29,7 +29,10 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/((?!admin|api).*)',
-        headers: [{ key: 'Content-Security-Policy', value: publicCsp() }],
+        headers: [
+          { key: 'Content-Security-Policy', value: publicCsp() },
+          ...publicIsolationHeaders,
+        ],
       },
     ]
   },

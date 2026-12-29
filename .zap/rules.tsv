@@ -1,2 +1,7 @@
 # OWASP ZAP baseline-ийн дүрэм: ID<TAB>ACTION<TAB>(тайлбар). ACTION: IGNORE, INFO, WARN, FAIL.
-# Энд бичээгүй дүрэм WARN бөгөөд CI-д WARN ч алдаа болно (зөвхөн зөвшөөрсөн зүйлийг IGNORE).
+# Энд бичээгүй дүрэм WARN бөгөөд CI-д WARN ч алдаа болно. IGNORE бүрт шалтгаан, шалгах тест бичнэ.
+10049	IGNORE	(Нийтийн хуудас санаатайгаар CDN-д кэшлэгдэнэ: static + ISR, docs/security.md «Хурд»)
+10109	IGNORE	(«Modern Web Application» нь зөвхөн мэдээлэл, эрсдэл биш)
+10202	IGNORE	(Холбоо барих маягт Next.js Server Action: Origin-ийг сервер шалгадаг; e2e notes-contact)
+10031	IGNORE	(Хуурамч дохио: ?cat=, ?intent=-ийн утга HTML-д буцаж ордоггүй, e2e security «query-г буцааж бичихгүй»)
+10055	IGNORE	(script-src 'unsafe-inline': static нийтийн хуудасны шийдвэр, docs/security.md «CSP»; админ nonce-той)
