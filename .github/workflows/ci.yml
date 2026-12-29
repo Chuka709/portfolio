@@ -73,6 +73,9 @@ jobs:
       - name: Интеграцийн тест (эрх, түгжээ, RLS)
         run: pnpm test:int
 
+      - name: E2E-ийн жишээ өгөгдөл (static хуудас үүнээс үүснэ)
+        run: pnpm fixtures:e2e
+
       - run: pnpm build
 
       - name: HTTP шалгалт (аюулгүйн толгой, JS хэмжээ)

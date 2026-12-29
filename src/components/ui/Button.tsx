@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { cx, isExternal, safeHref } from '@/lib/ui'
@@ -27,7 +26,7 @@ type ButtonProps = Common & {
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'>
 
 /**
- * Товч. href өгвөл холбоос (дотоод бол next/link, гадаад бол rel=noopener noreferrer),
+ * Товч. href өгвөл холбоос (дотоод бол энгийн <a> (MPA, view transition), гадаад бол rel=noopener noreferrer),
  * үгүй бол <button type="button">. Аюултай href (javascript: г.м.) идэвхгүй болно.
  */
 export function Button(props: LinkProps | ButtonProps) {
@@ -76,9 +75,9 @@ export function Button(props: LinkProps | ButtonProps) {
       )
     }
     return (
-      <Link {...rest} href={safe} className={cls}>
+      <a {...rest} href={safe} className={cls}>
         {content}
-      </Link>
+      </a>
     )
   }
 

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { cssIdent, safeHref } from '@/lib/ui'
@@ -45,7 +44,7 @@ export function ProjectCard({
   const vt = cssIdent('card', project.slug)
 
   return (
-    <Link
+    <a
       href={safeHref(href) ?? '#'}
       className={styles.card}
       data-cat={project.category?.slug}
@@ -77,6 +76,6 @@ export function ProjectCard({
       </H>
       <p className={styles.summary}>{project.summary}</p>
       {stack && <span className={styles.stack}>{stack}</span>}
-    </Link>
+    </a>
   )
 }

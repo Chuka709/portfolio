@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DISABLE_REVALIDATE=true payload run scripts/seed.ts",
+    "fixtures:e2e": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DISABLE_REVALIDATE=true payload run tests/fixtures/e2e.ts",
     "typecheck": "tsc --noEmit",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",

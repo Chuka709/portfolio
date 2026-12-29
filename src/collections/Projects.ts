@@ -78,7 +78,7 @@ export const Projects: CollectionConfig = {
     beforeChange: [enforceProjectTemplate],
     afterChange: [
       revalidateCollection('projects', (doc) =>
-        typeof doc.slug === 'string' ? `/projects/${doc.slug}` : undefined,
+        typeof doc.slug === 'string' ? `/work/${doc.slug}` : undefined,
       ),
     ],
     afterDelete: [revalidateCollectionDelete('projects')],

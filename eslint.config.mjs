@@ -11,6 +11,9 @@ const eslintConfig = [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
+      // Нийтийн сайт санаатайгаар MPA: энгийн <a> (cross-document view transition, next/link-ийн
+      // клиент кодгүй тул нүүрний JS 140 KB-д багтана). docs/security.md «Хурд».
+      '@next/next/no-html-link-for-pages': 'off',
     },
   },
   {
