@@ -29,7 +29,14 @@ const getServerSnapshot = () => 0
  * (layout-ийн inline скрипт дараагийн ачаалалд эхний зурагдалтаас өмнө сэргээнэ).
  * Системийн prefers-reduced-motion асаалттай бол аль хэдийн багассан тул идэвхгүй.
  */
-export function MotionToggle() {
+export function MotionToggle({
+  labels = {
+    label: 'Хөдөлгөөнийг багасгах',
+    system: '(төхөөрөмжийн тохиргоогоор аль хэдийн асаалттай)',
+  },
+}: {
+  labels?: { label: string; system: string }
+}) {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const system = (state & SYSTEM) !== 0
   const reduced = (state & USER) !== 0
@@ -54,10 +61,10 @@ export function MotionToggle() {
         onChange={(e) => toggle(e.target.checked)}
         aria-describedby={system ? 'motion-system-note' : undefined}
       />
-      Хөдөлгөөнийг багасгах
+      {labels.label}
       {system && (
         <span id="motion-system-note" className="sr-only">
-          (төхөөрөмжийн тохиргоогоор аль хэдийн асаалттай)
+          {labels.system}
         </span>
       )}
     </label>

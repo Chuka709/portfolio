@@ -7,6 +7,7 @@ import { IndexList, IndexRow } from '@/components/ui/IndexRow'
 import { NoteRow } from '@/components/ui/NoteRow'
 import { ProjectCard } from '@/components/ui/ProjectCard'
 import { getLatestNotes, getProjectSummaries } from '@/lib/blockData'
+import { localePath, t } from '@/i18n'
 import type { Locale } from '@/lib/pagePaths'
 import { safeHref } from '@/lib/ui'
 import type { Media, Page } from '@/payload-types'
@@ -35,9 +36,13 @@ function emphasize(text: string): React.ReactNode[] {
     )
 }
 
-const projectHref = (slug: string) => `/work/${encodeURIComponent(slug)}`
+const projectHref = (slug: string, locale: Locale) =>
+  localePath(locale, `/work/${encodeURIComponent(slug)}`)
 
-function Hero({ block, first }: { block: Of<'hero'>; first: boolean }) {
+/** CMS-ийн дотоод холбоосыг тухайн хэлний зам болгоно (/work → /en/work). */
+const lhref = (href: string, locale: Locale) => localePath(locale, safeHref(href) ?? href)
+
+function Hero({ block, first, locale }: { block: Of<'hero'>; first: boolean; locale: Locale }) {
   const H = first ? 'h1' : 'h2'
   // Эхний дэлгэцийн блок (LCP): гадна хүрээ scroll-reveal-гүй, гарчиг зөвхөн transform.
   const settings = first ? { ...block.settings, animation: 'off' as const } : block.settings
@@ -53,12 +58,12 @@ function Hero({ block, first }: { block: Of<'hero'>; first: boolean }) {
         {(hasLink(block.primary) || hasLink(block.secondary)) && (
           <div className={styles.actions}>
             {hasLink(block.primary) && (
-              <Button href={block.primary.href} variant="primary" size="lg" arrow>
+              <Button href={lhref(block.primary.href, locale)} variant="primary" size="lg" arrow>
                 {block.primary.label}
               </Button>
             )}
             {hasLink(block.secondary) && (
-              <Button href={block.secondary.href} variant="secondary" size="lg">
+              <Button href={lhref(block.secondary.href, locale)} variant="secondary" size="lg">
                 {block.secondary.label}
               </Button>
             )}
@@ -70,7 +75,7 @@ function Hero({ block, first }: { block: Of<'hero'>; first: boolean }) {
   )
 }
 
-function Paths({ block }: { block: Of<'paths'> }) {
+function Paths({ block, locale }: { block: Of<'paths'>; locale: Locale }) {
   const items = (block.items ?? []).filter((i) => safeHref(i.href))
   if (items.length === 0) return null
   return (
@@ -79,7 +84,7 @@ function Paths({ block }: { block: Of<'paths'> }) {
       <ul className={styles.paths}>
         {items.map((item) => (
           <li key={item.id ?? item.href}>
-            <a className={`${styles.path} lift`} href={safeHref(item.href)}>
+            <a className={`${styles.path} lift`} href={lhref(item.href, locale)}>
               <span>{item.question}</span>
               <strong>{item.label} →</strong>
             </a>
@@ -110,12 +115,18 @@ async function FeaturedProjects({
     <Section settings={block.settings} label={block.heading}>
       <BlockHeading>{block.heading}</BlockHeading>
       {list.length === 0 ? (
-        <p className={styles.empty}>Нийтлэгдсэн онцлох төсөл алга.</p>
+        <p className={styles.empty}>{t(locale).blocks.noFeatured}</p>
       ) : (
         <ul className={styles.cards}>
           {list.map((p, i) => (
             <li key={p.slug}>
-              <ProjectCard project={p} href={projectHref(p.slug)} priority={i === 0} showCategory />
+              <ProjectCard
+                project={p}
+                href={projectHref(p.slug, locale)}
+                priority={i === 0}
+                showCategory
+                locale={locale}
+              />
             </li>
           ))}
         </ul>
@@ -133,12 +144,12 @@ async function ProjectIndex({ block, locale }: { block: Of<'projectIndex'>; loca
       <BlockHeading>{block.heading}</BlockHeading>
       <IndexList label={block.heading}>
         {list.map((p) => (
-          <IndexRow key={p.slug} project={p} href={projectHref(p.slug)} />
+          <IndexRow key={p.slug} project={p} href={projectHref(p.slug, locale)} locale={locale} />
         ))}
       </IndexList>
       {hasLink(block.link) && (
         <div className={styles.more}>
-          <Button href={block.link.href} variant="secondary" arrow>
+          <Button href={lhref(block.link.href, locale)} variant="secondary" arrow>
             {block.link.label}
           </Button>
         </div>
@@ -172,7 +183,11 @@ async function LatestNotes({ block, locale }: { block: Of<'latestNotes'>; locale
       <ul className={styles.notes}>
         {notes.map((n) => (
           <li key={n.slug}>
-            <NoteRow note={n} href={`/notes/${encodeURIComponent(n.slug)}`} />
+            <NoteRow
+              note={n}
+              href={localePath(locale, `/notes/${encodeURIComponent(n.slug)}`)}
+              locale={locale}
+            />
           </li>
         ))}
       </ul>
@@ -180,17 +195,17 @@ async function LatestNotes({ block, locale }: { block: Of<'latestNotes'>; locale
   )
 }
 
-function RichTextBlock({ block }: { block: Of<'richText'> }) {
+function RichTextBlock({ block, locale }: { block: Of<'richText'>; locale: Locale }) {
   return (
     <Section settings={block.settings}>
       <div className={styles.prose}>
-        <RichTextContent data={block.content as unknown as SerializedEditorState} />
+        <RichTextContent data={block.content as unknown as SerializedEditorState} locale={locale} />
       </div>
     </Section>
   )
 }
 
-function Cta({ block }: { block: Of<'cta'> }) {
+function Cta({ block, locale }: { block: Of<'cta'>; locale: Locale }) {
   return (
     <Section settings={block.settings} label={block.heading}>
       <div className={styles.cta}>
@@ -198,7 +213,7 @@ function Cta({ block }: { block: Of<'cta'> }) {
         {block.text && <p className={styles.lead}>{block.text}</p>}
         {hasLink(block.link) && (
           <Button
-            href={block.link.href}
+            href={lhref(block.link.href, locale)}
             variant={block.settings?.background === 'band' ? 'inverse' : 'primary'}
             size="lg"
             arrow
@@ -269,9 +284,9 @@ export async function RenderBlocks({
         const key = block.id ?? `${block.blockType}-${index}`
         switch (block.blockType) {
           case 'hero':
-            return <Hero key={key} block={block} first={index === 0} />
+            return <Hero key={key} block={block} first={index === 0} locale={locale} />
           case 'paths':
-            return <Paths key={key} block={block} />
+            return <Paths key={key} block={block} locale={locale} />
           case 'featuredProjects':
             return <FeaturedProjects key={key} block={block} locale={locale} />
           case 'projectIndex':
@@ -281,9 +296,9 @@ export async function RenderBlocks({
           case 'latestNotes':
             return <LatestNotes key={key} block={block} locale={locale} />
           case 'richText':
-            return <RichTextBlock key={key} block={block} />
+            return <RichTextBlock key={key} block={block} locale={locale} />
           case 'cta':
-            return <Cta key={key} block={block} />
+            return <Cta key={key} block={block} locale={locale} />
           case 'faq':
             return <Faq key={key} block={block} />
           case 'gallery':

@@ -4,7 +4,7 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
-import type { Locale } from '@/lib/pagePaths'
+import { type Locale, noFallback } from '@/lib/pagePaths'
 import type { Project } from '@/payload-types'
 
 /**
@@ -20,6 +20,7 @@ export const getPublishedProject = unstable_cache(
     const { docs } = await payload.find({
       collection: 'projects',
       locale,
+      ...noFallback(locale),
       depth: 1,
       limit: 1,
       overrideAccess: false,
@@ -29,7 +30,9 @@ export const getPublishedProject = unstable_cache(
         posts: { title: true, slug: true, publishedAt: true, _status: true },
       },
     })
-    return (docs[0] as Project | undefined) ?? null
+    const p = docs[0] as Project | undefined
+    // Англид: нэр, товч тайлбаргүй бол орчуулаагүй гэж үзнэ.
+    return p?.title && p.summary ? p : null
   },
   ['published-project'],
   { tags: ['projects', 'categories', 'media', 'posts'], revalidate: 60 * 60 * 24 },

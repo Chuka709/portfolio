@@ -3,13 +3,13 @@
  * tone нь шошгоны цэгийн өнгө (tokens.css-ийн --status-*).
  */
 export const PROJECT_STATUSES = [
-  { label: 'Санаа', value: 'idea', tone: 'idle' },
-  { label: 'Хөгжүүлэлтэд', value: 'in-development', tone: 'active' },
-  { label: 'Прототип', value: 'prototype', tone: 'active' },
-  { label: 'Ашиглалтад', value: 'in-use', tone: 'live' },
-  { label: 'Нийтлэгдэж байна', value: 'publishing', tone: 'live' },
-  { label: 'Түр зогссон', value: 'paused', tone: 'paused' },
-  { label: 'Архив', value: 'archived', tone: 'idle' },
+  { label: 'Санаа', labelEn: 'Idea', value: 'idea', tone: 'idle' },
+  { label: 'Хөгжүүлэлтэд', labelEn: 'In development', value: 'in-development', tone: 'active' },
+  { label: 'Прототип', labelEn: 'Prototype', value: 'prototype', tone: 'active' },
+  { label: 'Ашиглалтад', labelEn: 'In use', value: 'in-use', tone: 'live' },
+  { label: 'Нийтлэгдэж байна', labelEn: 'Publishing', value: 'publishing', tone: 'live' },
+  { label: 'Түр зогссон', labelEn: 'Paused', value: 'paused', tone: 'paused' },
+  { label: 'Архив', labelEn: 'Archived', value: 'archived', tone: 'idle' },
 ] as const
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]['value']

@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { localePath, t, type Locale } from '@/i18n'
 import { safeHref } from '@/lib/ui'
 
 import { CopyEmail } from './CopyEmail'
@@ -10,6 +11,7 @@ import { NAV_ITEMS } from './nav'
 import { ThemeSelect } from './ThemeSelect'
 
 type Props = {
+  locale?: Locale
   /** Footer-ийн цэс (CMS-ийн «Цэс» эсвэл кодын анхдагч). */
   items?: readonly { label: string; href: string }[]
   name?: string
@@ -23,13 +25,16 @@ type Props = {
 
 /** Хөл хэсэг: урилга, цэс, холбоос, байршил, «хөдөлгөөн багасгах» тохиргоо. */
 export function Footer({
+  locale = 'mn',
   items = NAV_ITEMS,
   name = 'Чука',
   email,
   socials,
-  location = 'Улаанбаатар, Монгол',
+  location,
   coords = '47.92°N 106.92°E',
 }: Props) {
+  const d = t(locale)
+  const f = d.footer
   const links = (socials ?? [])
     .map((s) => ({ label: s.label, href: safeHref(s.url) }))
     .filter((s): s is { label: string; href: string } => !!s.href?.startsWith('https://'))
@@ -40,22 +45,27 @@ export function Footer({
       <div className={styles.inner}>
         <div className={styles.top}>
           <h2 className={styles.title}>
-            Хамтдаа
+            {f.title1}
             <br />
-            <em>бүтээе.</em>
+            <em>{f.title2}</em>
           </h2>
           <div className={styles.ctas}>
-            <Button href="/contact?intent=project" variant="inverse" size="lg" arrow>
-              Төсөл ярилцах
+            <Button
+              href={localePath(locale, '/contact?intent=project')}
+              variant="inverse"
+              size="lg"
+              arrow
+            >
+              {f.discuss}
             </Button>
-            {email && <CopyEmail email={email} />}
+            {email && <CopyEmail email={email} labels={{ copy: f.copyEmail, copied: f.copied }} />}
           </div>
         </div>
 
         <div className={styles.cols}>
           <nav className={styles.col} aria-labelledby="footer-site">
             <h3 id="footer-site" className={styles.colTitle}>
-              САЙТ
+              {f.site}
             </h3>
             {items.map((n) =>
               /^https:\/\//i.test(n.href) ? (
@@ -63,7 +73,7 @@ export function Footer({
                   {n.label}
                 </a>
               ) : (
-                <a key={n.href} href={n.href}>
+                <a key={n.href} href={localePath(locale, n.href)}>
                   {n.label}
                 </a>
               ),
@@ -71,7 +81,7 @@ export function Footer({
           </nav>
           {links.length > 0 && (
             <div className={styles.col}>
-              <h3 className={styles.colTitle}>ХОЛБООС</h3>
+              <h3 className={styles.colTitle}>{f.links}</h3>
               {links.map((l) => (
                 <a key={l.href} href={l.href} rel="noopener noreferrer me">
                   {l.label}
@@ -80,14 +90,21 @@ export function Footer({
             </div>
           )}
           <div className={styles.col}>
-            <h3 className={styles.colTitle}>БАЙРШИЛ</h3>
-            <span>{location}</span>
+            <h3 className={styles.colTitle}>{f.location}</h3>
+            <span>{location ?? f.place}</span>
             <span className={styles.coords}>{coords}</span>
           </div>
           <div className={styles.col}>
-            <h3 className={styles.colTitle}>ТОХИРГОО</h3>
-            <ThemeSelect />
-            <MotionToggle />
+            <h3 className={styles.colTitle}>{f.settings}</h3>
+            <ThemeSelect
+              labels={{
+                legend: f.theme,
+                system: f.themeSystem,
+                light: f.themeLight,
+                dark: f.themeDark,
+              }}
+            />
+            <MotionToggle labels={{ label: f.motion, system: f.motionSystem }} />
           </div>
         </div>
 
@@ -95,7 +112,7 @@ export function Footer({
           <span>
             © {year} {name}
           </span>
-          <span>Next.js · Supabase · Payload дээр бүтээв</span>
+          <span>{f.builtWith}</span>
         </div>
       </div>
     </footer>

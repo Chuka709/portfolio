@@ -22,3 +22,10 @@ export function previewPath(collection: 'pages', slug: unknown, locale?: unknown
   const lang = isLocale(locale) ? locale : 'mn'
   return `${serverUrl()}/preview/${collection}/${slug}?locale=${lang}`
 }
+
+/**
+ * Англи хуудсанд монгол текст «fallback»-аар орохгүй: орчуулаагүй баримт англи сайтад харагдахгүй.
+ * Payload-ийн find/findGlobal-д дэлгэнэ.
+ */
+export const noFallback = (locale: Locale) =>
+  locale === 'en' ? ({ fallbackLocale: false } as const) : ({} as const)

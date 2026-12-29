@@ -10,7 +10,7 @@ test('Тэмдэглэл: жагсаалт, ноорог харагдахгүй'
   expect(res.headers()['cache-control']).toContain('s-maxage')
   const html = await res.text()
   expect(html).toContain('href="/notes/supabase-free-tier"')
-  expect(html).toContain('2<!-- --> мин') // ~450 үг
+  expect(html).toContain('· 2 мин') // ~450 үг
   expect(html).not.toContain('secret-note')
 })
 
@@ -56,7 +56,8 @@ const good = {
   message: 'Сайн байна уу, систем хийлгэмээр байна.',
   consent: 'on',
 }
-const SENT = 'Баярлалаа! Таны хүсэлтийг хүлээж авлаа.'
+// Амжилтын мөр (бичвэр нь клиент бүрэлдэхүүний prop тул хуудсанд үргэлж байдаг; элементийг шалгана).
+const SENT = /role="status"[^>]*>Баярлалаа! Таны хүсэлтийг хүлээж авлаа\./
 
 test('Холбоо барих: маягт хүртээмжтэй, анхдагч сонголтгүй, honeypot-той', async ({ request }) => {
   const res = await request.get('/contact')
@@ -83,7 +84,7 @@ test('маягт: буруу утгад алдаа, бичсэн нь хадга
   expect(r.html).toContain('Имэйл хаяг буруу байна')
   expect(r.html).toContain('aria-invalid="true"')
   expect(r.html).toContain('value="Бат"')
-  expect(r.html).not.toContain(SENT)
+  expect(r.html).not.toMatch(SENT)
 })
 
 test('маягт: зөв утгыг хүлээж авна, IP тутам цагт 3-аас олныг хаана', async ({
@@ -91,14 +92,14 @@ test('маягт: зөв утгыг хүлээж авна, IP тутам цаг�
 }, testInfo) => {
   // Дахин оролдлого бүр өөр IP (өмнөх оролдлогын хүсэлт тоологдохгүй).
   const ip = `198.51.100.${30 + testInfo.retry}`
-  for (let i = 0; i < 3; i++) expect((await submit(request, good, { ip })).html).toContain(SENT)
+  for (let i = 0; i < 3; i++) expect((await submit(request, good, { ip })).html).toMatch(SENT)
   const r = await submit(request, good, { ip })
   expect(r.html).toContain('Хэт олон хүсэлт ирлээ')
-  expect(r.html).not.toContain(SENT)
+  expect(r.html).not.toMatch(SENT)
 })
 
 test('маягт: өөр домэйноос (CSRF) илгээх боломжгүй', async ({ request }) => {
   const r = await submit(request, good, { ip: '198.51.100.22', origin: 'https://evil.example' })
   expect(r.status).not.toBe(200)
-  expect(r.html).not.toContain(SENT)
+  expect(r.html).not.toMatch(SENT)
 })

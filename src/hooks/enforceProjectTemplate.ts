@@ -12,20 +12,36 @@ import {
 const DEFAULT_LOCALE = 'mn'
 const SECONDARY_LOCALES = ['en'] as const
 
+/**
+ * Local API-д `req` дамжуулахад Payload `req.locale`-ийг тухайн хэлээр сольдог. Энэ hook-ын
+ * дараа хадгалалт тэр хэлээр хийгдэх тул (англи засвар монголыг дарах) хэлийг буцааж тавина.
+ */
+async function keepLocale<T>(req: PayloadRequest, fn: () => Promise<T>): Promise<T> {
+  const { locale, fallbackLocale } = req
+  try {
+    return await fn()
+  } finally {
+    req.locale = locale
+    req.fallbackLocale = fallbackLocale
+  }
+}
+
 async function loadMedia(req: PayloadRequest, ids: (number | string)[], locale: string) {
   const map = new Map<number | string, MediaInfo>()
   if (ids.length === 0) return map
-  const { docs } = await req.payload.find({
-    collection: 'media',
-    where: { id: { in: ids } },
-    limit: ids.length,
-    depth: 0,
-    locale: locale as 'mn',
-    fallbackLocale: false,
-    overrideAccess: true,
-    select: { alt: true, mimeType: true, width: true, height: true, filesize: true },
-    req,
-  })
+  const { docs } = await keepLocale(req, () =>
+    req.payload.find({
+      collection: 'media',
+      where: { id: { in: ids } },
+      limit: ids.length,
+      depth: 0,
+      locale: locale as 'mn',
+      fallbackLocale: false,
+      overrideAccess: true,
+      select: { alt: true, mimeType: true, width: true, height: true, filesize: true },
+      req,
+    }),
+  )
   for (const d of docs) map.set(d.id, d as MediaInfo)
   return map
 }
@@ -36,16 +52,18 @@ async function loadLocale(
   locale: string,
 ): Promise<ProjectLike | null> {
   try {
-    return (await req.payload.findByID({
-      collection: 'projects',
-      id,
-      locale: locale as 'mn',
-      fallbackLocale: false,
-      draft: true,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })) as unknown as ProjectLike
+    return (await keepLocale(req, () =>
+      req.payload.findByID({
+        collection: 'projects',
+        id,
+        locale: locale as 'mn',
+        fallbackLocale: false,
+        draft: true,
+        depth: 0,
+        overrideAccess: true,
+        req,
+      }),
+    )) as unknown as ProjectLike
   } catch {
     return null
   }

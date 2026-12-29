@@ -36,10 +36,17 @@ export const getPublishedProjects = unstable_cache(
 
 /** «Брэнд ба SEO» (нийтийн талбар). DB түр алга бол анхдагч утга (брэнд нь чухал бус). */
 export const getBrand = unstable_cache(
-  async () => {
+  async (locale: 'mn' | 'en' = 'mn') => {
     try {
       const payload = await getPayload({ config })
-      return await payload.findGlobal({ slug: 'brand', depth: 1, overrideAccess: false })
+      return await payload.findGlobal({
+        slug: 'brand',
+        depth: 1,
+        locale,
+        // Англи SEO бөглөөгүй бол монгол текст англи хуудсанд орохгүй (кодын анхдагч орно).
+        fallbackLocale: locale === 'en' ? false : undefined,
+        overrideAccess: false,
+      })
     } catch (error) {
       console.error('brand: анхдагч утга хэрэглэв', error)
       return null

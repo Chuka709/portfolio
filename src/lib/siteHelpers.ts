@@ -16,13 +16,13 @@ export function cleanLinks(
 }
 
 /** «2026.12 — одоо», «2025.03 — 2025.11» (UTC сараар). */
-export function formatPeriod(start?: string | null, end?: string | null): string {
+export function formatPeriod(start?: string | null, end?: string | null, now = 'одоо'): string {
   if (!start) return ''
   const ym = (v: string) => {
     const d = new Date(v)
     return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`
   }
-  return `${ym(start)} — ${end ? ym(end) : 'одоо'}`
+  return `${ym(start)} — ${end ? ym(end) : now}`
 }
 
 /** Lexical JSON-ийн текстээс унших хугацаа (мин, ≥1). Минутанд ~200 үг. */

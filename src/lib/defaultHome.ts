@@ -37,3 +37,25 @@ export const DEFAULT_HOME_BLOCKS: NonNullable<Page['layout']> = [
   },
   { blockType: 'latestNotes', heading: 'Сүүлийн тэмдэглэл', count: 3, settings },
 ]
+
+/** Англи хувилбарын анхдагч нүүр (админд англи «home» нийтлээгүй үед). */
+export const DEFAULT_HOME_BLOCKS_EN: NonNullable<Page['layout']> = [
+  {
+    blockType: 'hero',
+    settings,
+    eyebrow: 'Hi, I am Chuka —',
+    title: 'a developer who builds *systems*, *maps*, *games* and *books*.',
+    text: 'I take ideas all the way from sketch to production, with special care for Mongolian users and the Mongolian language.',
+    primary: { label: 'See projects', href: '/work' },
+    secondary: { label: 'Get in touch', href: '/contact' },
+  },
+  { blockType: 'featuredProjects', heading: 'Featured projects', source: 'featured', settings },
+  {
+    blockType: 'projectIndex',
+    heading: 'Other projects',
+    excludeFeatured: true,
+    link: { label: 'Browse by category', href: '/work' },
+    settings,
+  },
+  { blockType: 'latestNotes', heading: 'Latest notes', count: 3, settings },
+]

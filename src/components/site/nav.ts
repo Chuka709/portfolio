@@ -7,3 +7,10 @@ export const NAV_ITEMS = [
 ] as const
 
 export type NavKey = (typeof NAV_ITEMS)[number]['key'] | 'home'
+
+export const NAV_ITEMS_EN = [
+  { key: 'work', label: 'Projects', href: '/work' },
+  { key: 'about', label: 'About', href: '/about' },
+  { key: 'notes', label: 'Notes', href: '/notes' },
+  { key: 'contact', label: 'Contact', href: '/contact' },
+] as const

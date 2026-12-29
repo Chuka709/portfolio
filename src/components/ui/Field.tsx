@@ -12,6 +12,8 @@ type Base = {
   /** Серверийн шалгалтын алдааны мессеж. */
   error?: string
   optional?: boolean
+  /** «(заавал биш)» тэмдэглэгээний текст (хэлээр). */
+  optionalLabel?: string
   className?: string
 }
 
@@ -33,7 +35,7 @@ type SelectProps = Base & {
  * maxLength-ийг заавал өгөх (серверийн zod шалгалттай ижил хязгаар).
  */
 export function Field(props: InputProps | TextareaProps | SelectProps) {
-  const { label, name, id: idProp, hint, error, optional, className } = props
+  const { label, name, id: idProp, hint, error, optional, optionalLabel, className } = props
   const id = idProp ?? `field-${name}`
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
@@ -57,6 +59,7 @@ export function Field(props: InputProps | TextareaProps | SelectProps) {
       hint: _h,
       error: _e,
       optional: _o,
+      optionalLabel: _ol,
       className: _c,
       ...rest
     } = props
@@ -70,6 +73,7 @@ export function Field(props: InputProps | TextareaProps | SelectProps) {
       hint: _h,
       error: _e,
       optional: _o,
+      optionalLabel: _ol,
       className: _c,
       options,
       ...rest
@@ -92,6 +96,7 @@ export function Field(props: InputProps | TextareaProps | SelectProps) {
       hint: _h,
       error: _e,
       optional: _o,
+      optionalLabel: _ol,
       className: _c,
       type = 'text',
       ...rest
@@ -103,7 +108,7 @@ export function Field(props: InputProps | TextareaProps | SelectProps) {
     <div className={cx(styles.field, className)}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {optional && <span className={styles.optional}>(заавал биш)</span>}
+        {optional && <span className={styles.optional}>{optionalLabel ?? '(заавал биш)'}</span>}
       </label>
       {control}
       {hint && (
@@ -141,10 +146,16 @@ export function CheckField({
 }
 
 /** Bot барих хоосон талбар. Сервер талд утгатай ирвэл хүсэлтийг чимээгүй хаяна. */
-export function HoneypotField({ name = 'website' }: { name?: string }) {
+export function HoneypotField({
+  name = 'website',
+  label = 'Энэ талбарыг хоосон үлдээнэ үү',
+}: {
+  name?: string
+  label?: string
+}) {
   return (
     <div className={styles.honeypot} aria-hidden="true">
-      <label htmlFor={`hp-${name}`}>Энэ талбарыг хоосон үлдээнэ үү</label>
+      <label htmlFor={`hp-${name}`}>{label}</label>
       <input id={`hp-${name}`} type="text" name={name} tabIndex={-1} autoComplete="off" />
     </div>
   )

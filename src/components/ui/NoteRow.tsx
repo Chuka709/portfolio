@@ -17,19 +17,22 @@ export type NoteSummary = {
   category?: CategoryRef | null
 }
 
-const dateFmt = new Intl.DateTimeFormat('mn-MN', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'Asia/Ulaanbaatar',
-})
+const fmt = (locale: 'mn' | 'en') =>
+  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'mn-MN', {
+    year: 'numeric',
+    month: locale === 'en' ? 'short' : '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Ulaanbaatar',
+  })
 
 /** Тэмдэглэлийн мөр (Тэмдэглэл хуудас, нүүрний сүүлийн тэмдэглэл). */
 export function NoteRow({
   note,
   href,
   headingLevel = 3,
+  locale = 'mn',
 }: {
+  locale?: 'mn' | 'en'
   note: NoteSummary
   href: string
   headingLevel?: 2 | 3
@@ -42,7 +45,7 @@ export function NoteRow({
       <a href={safeHref(href) ?? '#'} className={styles.row}>
         {valid ? (
           <time className={styles.date} dateTime={date.toISOString()}>
-            {dateFmt.format(date)}
+            {fmt(locale).format(date)}
           </time>
         ) : (
           <span className={styles.date} />
@@ -57,7 +60,9 @@ export function NoteRow({
                 plain
               />
             )}
-            {note.readingMinutes ? <span>· {note.readingMinutes} мин</span> : null}
+            {note.readingMinutes ? (
+              <span>{`· ${note.readingMinutes} ${locale === 'en' ? 'min' : 'мин'}`}</span>
+            ) : null}
           </span>
         </span>
       </a>

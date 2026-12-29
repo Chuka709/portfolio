@@ -88,7 +88,7 @@ await payload.create({
   overrideAccess: true,
 })
 
-await payload.create({
+const nomada = await payload.create({
   collection: 'projects',
   data: completeProject(system.id, cover, screens, {
     relatedPosts: [note.id],
@@ -97,6 +97,23 @@ await payload.create({
     demoUrl: 'https://example.com/',
     results: [{ value: '20 000', label: 'тээврийн хэрэгсэл' }],
     lessons: 'Сургамж',
+  }),
+  overrideAccess: true,
+})
+// Англи орчуулга зөвхөн Nomada-д (Урхин захидал, тэмдэглэл орчуулаагүй → /en дээр харагдахгүй).
+await payload.update({
+  collection: 'projects',
+  id: nomada.id,
+  locale: 'en',
+  // Шаардлагатай талбарууд хэл тус бүрт бөглөгдөнө; гарчиг, товчийг англиар.
+  data: completeProject(system.id, cover, screens, {
+    summary: 'Fleet tracking for 20,000 vehicles',
+    relatedPosts: [note.id],
+    featured: true,
+    order: 1,
+    demoUrl: 'https://example.com/',
+    results: [{ value: '20 000', label: 'vehicles' }],
+    lessons: 'Lessons',
   }),
   overrideAccess: true,
 })
@@ -118,7 +135,7 @@ await payload.create({
 })
 
 const settings = { animation: 'full', background: 'bg', hideOnMobile: false } as const
-await payload.create({
+const about = await payload.create({
   collection: 'pages',
   data: {
     title: 'Миний тухай',
@@ -126,6 +143,17 @@ await payload.create({
     _status: 'published',
     layout: [{ blockType: 'hero', title: 'Миний *тухай*', text: 'Танилцуулга', settings }],
     seo: { description: 'Миний тухай тайлбар' },
+  },
+  overrideAccess: true,
+})
+await payload.update({
+  collection: 'pages',
+  id: about.id,
+  locale: 'en',
+  data: {
+    title: 'About me',
+    layout: (about.layout ?? []).map((b) => ({ ...b, title: 'About *me*', text: 'Introduction' })),
+    seo: { description: 'About me description' },
   },
   overrideAccess: true,
 })
@@ -145,6 +173,23 @@ await payload.updateGlobal({
     ],
     headerCta: { label: 'Холбогдох', href: '/contact' },
     footer: [{ label: 'Төслүүд', href: '/work' }],
+  },
+  overrideAccess: true,
+})
+
+// Цэсний мөрүүд хэлүүдэд нийтлэг, зөвхөн нэр нь орчуулагдана: англи нэрийг мөрийн id-аар.
+const nav = await payload.findGlobal({ slug: 'navigation', depth: 0, overrideAccess: true })
+await payload.updateGlobal({
+  slug: 'navigation',
+  locale: 'en',
+  data: {
+    header: (nav.header ?? []).map((r) => ({
+      id: r.id,
+      href: r.href,
+      label: r.href === '/work' ? 'Work' : 'About',
+    })),
+    headerCta: { label: 'Get in touch', href: nav.headerCta?.href },
+    footer: (nav.footer ?? []).map((r) => ({ id: r.id, href: r.href, label: 'Work' })),
   },
   overrideAccess: true,
 })

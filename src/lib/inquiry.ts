@@ -29,7 +29,33 @@ const CONTROL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g
 const text = (v: FormDataEntryValue | null): string =>
   typeof v === 'string' ? v.normalize('NFC').replace(CONTROL_RE, '').trim() : ''
 
-export function parseInquiry(form: Pick<FormData, 'get'>): ParseResult {
+const MESSAGES = {
+  mn: {
+    intent: 'Холбогдох зорилгоо сонгоно уу.',
+    name: 'Нэрээ бичнэ үү.',
+    nameLong: `Нэр ${LIMITS.name} тэмдэгтээс ихгүй.`,
+    email: 'Имэйлээ бичнэ үү.',
+    emailBad: 'Имэйл хаяг буруу байна. Жишээ: name@example.com',
+    budget: `${LIMITS.budget} тэмдэгтээс ихгүй.`,
+    message: `Мессежээ дор хаяж ${LIMITS.messageMin} тэмдэгтээр бичнэ үү.`,
+    messageLong: `Мессеж ${LIMITS.message} тэмдэгтээс ихгүй.`,
+    consent: 'Мэдээллийг хариу өгөхөд ашиглахыг зөвшөөрнө үү.',
+  },
+  en: {
+    intent: 'Please choose what you would like to talk about.',
+    name: 'Please enter your name.',
+    nameLong: `Name must be at most ${LIMITS.name} characters.`,
+    email: 'Please enter your email.',
+    emailBad: 'This email address looks wrong. Example: name@example.com',
+    budget: `At most ${LIMITS.budget} characters.`,
+    message: `Please write at least ${LIMITS.messageMin} characters.`,
+    messageLong: `Message must be at most ${LIMITS.message} characters.`,
+    consent: 'Please agree that your details are used only to reply.',
+  },
+} as const
+
+export function parseInquiry(form: Pick<FormData, 'get'>, locale: 'mn' | 'en' = 'mn'): ParseResult {
+  const m = MESSAGES[locale]
   // Bot: нуугдсан талбар бөглөгдсөн бол чимээгүй хаяна (амжилттай мэт харагдуулна).
   if (text(form.get('website'))) return { ok: false, spam: true }
 
@@ -41,18 +67,15 @@ export function parseInquiry(form: Pick<FormData, 'get'>): ParseResult {
   const consent = form.get('consent')
 
   const errors: FieldErrors = {}
-  if (!INTENT_VALUES.includes(intent as Intent)) errors.intent = 'Холбогдох зорилгоо сонгоно уу.'
-  if (name.length < 2) errors.name = 'Нэрээ бичнэ үү.'
-  else if (name.length > LIMITS.name) errors.name = `Нэр ${LIMITS.name} тэмдэгтээс ихгүй.`
-  if (!email) errors.email = 'Имэйлээ бичнэ үү.'
-  else if (email.length > LIMITS.email || !EMAIL_RE.test(email))
-    errors.email = 'Имэйл хаяг буруу байна. Жишээ: name@example.com'
-  if (budget.length > LIMITS.budget) errors.budget = `${LIMITS.budget} тэмдэгтээс ихгүй.`
-  if (message.length < LIMITS.messageMin)
-    errors.message = `Мессежээ дор хаяж ${LIMITS.messageMin} тэмдэгтээр бичнэ үү.`
-  else if (message.length > LIMITS.message)
-    errors.message = `Мессеж ${LIMITS.message} тэмдэгтээс ихгүй.`
-  if (consent !== 'on') errors.consent = 'Мэдээллийг хариу өгөхөд ашиглахыг зөвшөөрнө үү.'
+  if (!INTENT_VALUES.includes(intent as Intent)) errors.intent = m.intent
+  if (name.length < 2) errors.name = m.name
+  else if (name.length > LIMITS.name) errors.name = m.nameLong
+  if (!email) errors.email = m.email
+  else if (email.length > LIMITS.email || !EMAIL_RE.test(email)) errors.email = m.emailBad
+  if (budget.length > LIMITS.budget) errors.budget = m.budget
+  if (message.length < LIMITS.messageMin) errors.message = m.message
+  else if (message.length > LIMITS.message) errors.message = m.messageLong
+  if (consent !== 'on') errors.consent = m.consent
 
   if (Object.keys(errors).length) return { ok: false, errors }
   return {

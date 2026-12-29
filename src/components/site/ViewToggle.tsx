@@ -30,7 +30,13 @@ const serverSnapshot = (): View => 'cards'
  * «Карт / Жагсаалт» сонголт. Сервер хоёр харагдацыг HTML-ээр өгнө (жагсаалтыг CSS нуусан);
  * энд зөвхөн target-ийн data-mode-ийг солино. JS-гүй үед карт харагдана. Сонголт localStorage-д.
  */
-export function ViewToggle({ targetId }: { targetId: string }) {
+export function ViewToggle({
+  targetId,
+  labels = { group: 'Харагдах байдал', cards: 'Карт', list: 'Жагсаалт' },
+}: {
+  targetId: string
+  labels?: { group: string; cards: string; list: string }
+}) {
   const view = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
 
   // DOM (гадаад систем)-ийг сонголттой тааруулна.
@@ -47,12 +53,12 @@ export function ViewToggle({ targetId }: { targetId: string }) {
   }
 
   return (
-    <div className={styles.toggle} role="group" aria-label="Харагдах байдал">
+    <div className={styles.toggle} role="group" aria-label={labels.group}>
       <button type="button" aria-pressed={view === 'cards'} onClick={() => pick('cards')}>
-        Карт
+        {labels.cards}
       </button>
       <button type="button" aria-pressed={view === 'list'} onClick={() => pick('list')}>
-        Жагсаалт
+        {labels.list}
       </button>
     </div>
   )

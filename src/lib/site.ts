@@ -4,8 +4,8 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
-import { NAV_ITEMS } from '@/components/site/nav'
-import type { Locale } from '@/lib/pagePaths'
+import { NAV_ITEMS, NAV_ITEMS_EN } from '@/components/site/nav'
+import { type Locale, noFallback } from '@/lib/pagePaths'
 import { cleanLinks, type NavLinkItem } from '@/lib/siteHelpers'
 import type { Page } from '@/payload-types'
 
@@ -24,13 +24,25 @@ export type SiteChrome = {
   footer: NavLinkItem[]
 }
 
-const DEFAULT_NAV: NavLinkItem[] = NAV_ITEMS.map(({ label, href }) => ({ label, href }))
-const DEFAULT_CTA: NavLinkItem = { label: 'Хамтран ажиллах', href: '/contact' }
+const DEFAULT_NAV: Record<Locale, NavLinkItem[]> = {
+  mn: NAV_ITEMS.map(({ label, href }) => ({ label, href })),
+  en: NAV_ITEMS_EN.map(({ label, href }) => ({ label, href })),
+}
+const DEFAULT_CTA: Record<Locale, NavLinkItem> = {
+  mn: { label: 'Хамтран ажиллах', href: '/contact' },
+  en: { label: 'Work with me', href: '/contact' },
+}
 
 async function loadChrome(locale: Locale): Promise<SiteChrome> {
   const payload = await getPayload({ config })
   const [nav, settings] = await Promise.all([
-    payload.findGlobal({ slug: 'navigation', locale, depth: 0, overrideAccess: false }),
+    payload.findGlobal({
+      slug: 'navigation',
+      locale,
+      ...noFallback(locale),
+      depth: 0,
+      overrideAccess: false,
+    }),
     payload.findGlobal({ slug: 'site-settings', locale, depth: 0, overrideAccess: false }),
   ])
   const header = cleanLinks(nav?.header)
@@ -41,21 +53,21 @@ async function loadChrome(locale: Locale): Promise<SiteChrome> {
     tagline: settings?.tagline?.trim() || null,
     email: settings?.email || null,
     socials: (settings?.socials ?? []).map((s) => ({ label: s.label, url: s.url })),
-    header: header.length ? header : DEFAULT_NAV,
-    headerCta: cta ?? DEFAULT_CTA,
-    footer: footer.length ? footer : header.length ? header : DEFAULT_NAV,
+    header: header.length ? header : DEFAULT_NAV[locale],
+    headerCta: cta ?? DEFAULT_CTA[locale],
+    footer: footer.length ? footer : header.length ? header : DEFAULT_NAV[locale],
   }
 }
 
-const FALLBACK_CHROME: SiteChrome = {
+const fallbackChrome = (locale: Locale): SiteChrome => ({
   siteName: 'Chuka',
   tagline: null,
   email: null,
   socials: [],
-  header: DEFAULT_NAV,
-  headerCta: DEFAULT_CTA,
-  footer: DEFAULT_NAV,
-}
+  header: DEFAULT_NAV[locale],
+  headerCta: DEFAULT_CTA[locale],
+  footer: DEFAULT_NAV[locale],
+})
 
 /** Цэс, сайтын тохиргоо. DB түр алга бол кодын анхдагч цэс (сайт унахгүй). */
 export const getSiteChrome = unstable_cache(
@@ -64,7 +76,7 @@ export const getSiteChrome = unstable_cache(
       return await loadChrome(locale)
     } catch (error) {
       console.error('site chrome: анхдагч цэс хэрэглэв', error)
-      return FALLBACK_CHROME
+      return fallbackChrome(locale)
     }
   },
   ['site-chrome'],
@@ -78,12 +90,15 @@ export const getPublishedPage = unstable_cache(
     const { docs } = await payload.find({
       collection: 'pages',
       locale,
+      ...noFallback(locale),
       depth: 2,
       limit: 1,
       overrideAccess: false,
       where: { slug: { equals: slug }, _status: { equals: 'published' } },
     })
-    return (docs[0] as Page | undefined) ?? null
+    const page = docs[0] as Page | undefined
+    // Англид: орчуулаагүй (нэргүй) хуудас байхгүй гэж үзнэ.
+    return page?.title ? page : null
   },
   ['published-page'],
   { tags: ['pages', 'projects', 'posts', 'media', 'categories'], revalidate: 60 * 60 * 24 },
@@ -91,17 +106,19 @@ export const getPublishedPage = unstable_cache(
 
 /** Build үед урьдчилан үүсгэх хуудсууд (home-оос бусад). */
 export const getPublishedPageSlugs = unstable_cache(
-  async (): Promise<string[]> => {
+  async (locale: Locale = 'mn'): Promise<string[]> => {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
       collection: 'pages',
+      locale,
+      ...noFallback(locale),
       depth: 0,
       limit: 200,
       overrideAccess: false,
       where: { _status: { equals: 'published' } },
-      select: { slug: true },
+      select: { slug: true, title: true },
     })
-    return docs.map((d) => d.slug).filter((s): s is string => !!s && s !== 'home')
+    return docs.filter((d) => d.title && d.slug && d.slug !== 'home').map((d) => d.slug as string)
   },
   ['published-page-slugs'],
   { tags: ['pages'], revalidate: 60 * 60 * 24 },

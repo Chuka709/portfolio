@@ -16,7 +16,15 @@ export function IndexList({ children, label }: { children: React.ReactNode; labe
 }
 
 /** Төслүүдийн «Жагсаалт» харагдацын мөр: дугаар, нэр + стек, төлөв · он. */
-export function IndexRow({ project, href }: { project: ProjectSummary; href: string }) {
+export function IndexRow({
+  project,
+  href,
+  locale = 'mn',
+}: {
+  project: ProjectSummary
+  href: string
+  locale?: 'mn' | 'en'
+}) {
   return (
     <li data-cat={project.category?.slug}>
       <a
@@ -32,7 +40,7 @@ export function IndexRow({ project, href }: { project: ProjectSummary; href: str
           )}
         </span>
         <span className={styles.end}>
-          <StatusLabel status={project.status} />
+          <StatusLabel status={project.status} locale={locale} />
           {project.year && <span aria-hidden="true">·</span>}
           {project.year}
         </span>

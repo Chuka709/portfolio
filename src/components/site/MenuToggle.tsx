@@ -13,9 +13,13 @@ import styles from './Header.module.css'
 export function MenuToggle({
   children,
   label = 'Үндсэн цэс',
+  openLabel = 'Цэс нээх',
+  closeLabel = 'Цэс хаах',
 }: {
   children: React.ReactNode
   label?: string
+  openLabel?: string
+  closeLabel?: string
 }) {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -46,7 +50,7 @@ export function MenuToggle({
         className={styles.menuButton}
         aria-expanded={open}
         aria-controls="site-menu"
-        aria-label={open ? 'Цэс хаах' : 'Цэс нээх'}
+        aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpen((v) => !v)}
       >
         <Icon name={open ? 'close' : 'menu'} />
