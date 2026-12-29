@@ -64,4 +64,14 @@ export function cssIdent(prefix: string, raw: string | number): string {
   return `${prefix}-${s || 'x'}`
 }
 
+/**
+ * Payload-ийн media URL нь serverURL-тэй бүтэн хаяг (http(s)://домэйн/api/media/file/...) байдаг.
+ * next/image зөвхөн дотоод замыг (next.config localPatterns) зөвшөөрдөг тул бүтэн хаягийг
+ * зам болгоно; эс бөгөөс оновчлогч 400 буцааж зураг харагдахгүй (5-р шатны хөтчийн шалгалт).
+ */
+export function mediaSrc(src: string): string {
+  const m = /^https?:\/\/[^/?#]+(\/api\/media\/file\/[^?#]*)(\?[^#]*)?$/i.exec(src)
+  return m ? m[1] + (m[2] ?? '') : src
+}
+
 export { cx } from './cx'

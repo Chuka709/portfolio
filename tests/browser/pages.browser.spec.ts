@@ -42,6 +42,12 @@ function watchConsole(page: Page) {
     errors.push(m.text())
   })
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  // Алдаатай хариуны хаягийг бас бичнэ (консолын мессежид хаяг гардаггүй). Хуудас өөрөө 404 бол алгасна.
+  page.on('response', (r) => {
+    if (r.status() >= 400 && r.request().resourceType() !== 'document')
+      errors.push(`${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`)
+  })
+  page.on('requestfailed', (r) => errors.push(`failed ${r.url()} ${r.failure()?.errorText}`))
   return errors
 }
 
@@ -168,13 +174,9 @@ test.describe('JS-гүй', () => {
     test(`${path}: агуулга харагдана`, async ({ page }) => {
       await page.goto(path)
       await expect(page.locator('h1').first()).toBeVisible()
-      // Доош гүйлгэж scroll-оор гарч ирэх хэсгүүдийг идэвхжүүлээд, нуугдмал (opacity < 1) агуулга үлдсэн эсэх.
-      await page.evaluate(async () => {
-        for (let y = 0; y <= document.body.scrollHeight; y += 300) {
-          window.scrollTo(0, y)
-          await new Promise((r) => setTimeout(r, 20))
-        }
-      })
+      // Доош гүйлгэж scroll-оор гарч ирэх хэсгүүдийг идэвхжүүлнэ (JS-гүй тул хөтчийн гүйлгээгээр).
+      const height = await page.evaluate(() => document.documentElement.scrollHeight)
+      for (let y = 0; y < height; y += 400) await page.mouse.wheel(0, 400)
       await page.waitForTimeout(1200)
       const stillHidden = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('main h1, main h2, main p, main a')]

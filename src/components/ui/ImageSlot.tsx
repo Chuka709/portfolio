@@ -1,7 +1,7 @@
 import { getImageProps } from 'next/image'
 import React from 'react'
 
-import { cx } from '@/lib/ui'
+import { cx, mediaSrc } from '@/lib/ui'
 
 import styles from './ImageSlot.module.css'
 
@@ -74,7 +74,7 @@ export function ImageSlot({
 
   // getImageProps: srcset/sizes-ийг серверт бэлдэж энгийн <img> render хийнэ — клиент JS 0.
   const { props: img } = getImageProps({
-    src,
+    src: mediaSrc(src),
     alt,
     fill: true,
     sizes,
