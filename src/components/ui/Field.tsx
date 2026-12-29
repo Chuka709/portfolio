@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { cx } from '@/lib/ui'
+import { cx } from '@/lib/cx'
 
 import styles from './Field.module.css'
 

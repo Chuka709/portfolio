@@ -1,0 +1,165 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-7) var(--section-y);
+}
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-9);
+    align-items: start;
+  }
+}
+.intro {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.title {
+  margin: 0;
+  font-size: var(--text-h1);
+}
+.links {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.links a {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.links a:hover {
+  background: var(--hover-row);
+}
+.linkKind {
+  flex: none;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.place {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.form {
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.intents {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.legend {
+  margin-bottom: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+.intentGrid {
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) {
+  .intentGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.intent {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  min-height: var(--control-h-lg);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  background: var(--bg);
+  cursor: pointer;
+}
+.intent input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.intent:has(input:checked) {
+  border: 2px solid var(--cat-system);
+  background: var(--cat-system-bg);
+  padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px);
+}
+.intent:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.intentLabel {
+  font-weight: var(--weight-semibold);
+}
+.intentHint {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.row {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 640px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* «Төсөв» зөвхөн «Төсөл захиалах» сонгосон үед (JS-гүй). */
+.budget {
+  display: none;
+}
+.form:has(input[name='intent'][value='project']:checked) .budget {
+  display: grid;
+}
+.error,
+.formError {
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+.formError {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-field);
+}
+.submit {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sent {
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.sentTitle {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+}
+.sentTitle:focus {
+  outline: none;
+}

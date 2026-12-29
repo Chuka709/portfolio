@@ -64,7 +64,4 @@ export function cssIdent(prefix: string, raw: string | number): string {
   return `${prefix}-${s || 'x'}`
 }
 
-/** className-уудыг нэгтгэнэ. */
-export function cx(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(' ')
-}
+export { cx } from './cx'
