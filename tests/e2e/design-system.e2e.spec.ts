@@ -84,7 +84,7 @@ test('CSS ба бүрэлдэхүүн хэсгийн JS-ийн хэмжээ хя
     `CSS: нүүр ${(homeCss / 1024).toFixed(1)} KB, дизайн систем ${(dsCss / 1024).toFixed(1)} KB · ` +
       `JS: нүүр ${(homeJs / 1024).toFixed(1)} KB, дизайн систем ${(dsJs / 1024).toFixed(1)} KB (gzip)`,
   )
-  expect(homeCss).toBeLessThan(10 * 1024)
+  expect(homeCss).toBeLessThan(12 * 1024)
   expect(dsCss).toBeLessThan(20 * 1024)
   // Бүх бүрэлдэхүүн хэсэг (цэс, шүүлтүүр, хөдөлгөөний сонголт, имэйл хуулах) нийлээд ≤ 8 KB нэмэгдэнэ.
   expect(dsJs - homeJs).toBeLessThan(8 * 1024)

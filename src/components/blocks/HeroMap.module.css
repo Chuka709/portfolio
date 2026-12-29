@@ -1,0 +1,165 @@
+/*
+ * Нүүрний төслийн газрын зураг. Хөдөлгөөн (батлагдсан Motion, шүүмж M1, M2):
+ *  - шугамууд нэг удаа зурагдана (1.4 с, саатал алхам 40 мс, ихдээ 0.3 с);
+ *  - цэгүүд 0.6 с-ээс ээлжлэн гарна (scale + opacity, алхам 60 мс);
+ *  - замын тасархай шугам, цагираг 3 удаа давтаад 5 секундэд багтаж зогсоно (WCAG 2.2.2).
+ * Гарчиг, товч шууд харагдана; энэ бүгд чимэглэл (LCP биш). «Хөдөлгөөн багасгах» үед
+ * motion.css-ийн дүрмээр бүх анимэшн зогсож, эцсийн төлөв (зурагдсан шугам) харагдана.
+ */
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  overflow: hidden;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.contours {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+.contours path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: map-draw 1.4s var(--ease-out) both;
+  animation-delay: calc(min(var(--i) * 40ms, 300ms));
+}
+.flow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  animation: map-flow 1.2s linear 1s 3;
+}
+.pinLink {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.pinLink:focus-visible {
+  outline: none;
+}
+.pinLink:focus-visible circle {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-pop 400ms var(--ease-out) both;
+  animation-delay: calc(600ms + var(--i) * 60ms);
+}
+.pin circle {
+  fill: var(--cat, var(--ink));
+}
+.pin text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.pulse {
+  fill: none;
+  stroke: var(--cat, var(--ink));
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-pulse 1.2s ease-out 1.4s 3;
+}
+.badge {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--cat, var(--ink));
+  }
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat, var(--ink));
+}
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes map-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes map-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* Утсанд богинохон (шүүмж M6). */
+@media (max-width: 639px) {
+  .contours path {
+    animation-duration: 1s;
+  }
+}

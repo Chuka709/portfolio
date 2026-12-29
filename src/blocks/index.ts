@@ -53,6 +53,7 @@ export const HeroBlock: Block = {
       label: 'Төслийн газрын зураг харуулах',
       type: 'checkbox',
       defaultValue: true,
+      admin: { description: 'Зөвхөн нүүр хуудасны эхний блокт харагдана.' },
     },
     blockSettings,
   ],

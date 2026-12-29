@@ -76,7 +76,14 @@ const mn = {
     text: 'Холбоос хуучирсан эсвэл буруу бичигдсэн байж магадгүй.',
     other: '',
   },
-  blocks: { noFeatured: 'Нийтлэгдсэн онцлох төсөл алга.' },
+  blocks: {
+    noFeatured: 'Нийтлэгдсэн онцлох төсөл алга.',
+    map: {
+      aria: 'Төслүүдийг газрын зураг дээрх дугаартай цэгээр харуулсан хэв маяг',
+      badge: 'Төслийн газрын зураг',
+      legend: 'Ангиллууд',
+    },
+  },
   work: {
     title: 'Төслүүд',
     description: 'Систем, газрын зураг, тоглоом, ном, контент: миний бүтээсэн бүх төсөл ангиллаар.',
@@ -205,7 +212,14 @@ const en: Dict = {
     text: 'The link may be out of date, or this page is not available in English yet.',
     other: 'Монгол хувилбар',
   },
-  blocks: { noFeatured: 'No featured projects published yet.' },
+  blocks: {
+    noFeatured: 'No featured projects published yet.',
+    map: {
+      aria: 'Projects shown as numbered points on a stylised map',
+      badge: 'Project map',
+      legend: 'Categories',
+    },
+  },
   work: {
     title: 'Projects',
     description: 'Systems, maps, games, books and content: everything I have built, by category.',

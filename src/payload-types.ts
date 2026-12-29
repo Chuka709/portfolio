@@ -206,6 +206,9 @@ export interface HeroBlock {
     href?: string | null;
   };
   availability?: string | null;
+  /**
+   * Зөвхөн нүүр хуудасны эхний блокт харагдана.
+   */
   showProjectMap?: boolean | null;
   settings: {
     /**

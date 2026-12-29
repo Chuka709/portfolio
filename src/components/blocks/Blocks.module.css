@@ -149,3 +149,51 @@
   padding: 0;
   list-style: none;
 }
+
+/* — Нүүрний hero: текст + төслийн газрын зураг (5-р шат) — */
+.heroGrid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+/* Тодруулсан үгийн ангиллын өнгөт доогуур зураас: зөвхөн transform (scaleX). */
+.mark {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+}
+.mark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 0.07em;
+  background: var(--cat, currentColor);
+  transform-origin: left;
+}
+.markAnim::after {
+  animation: hero-underline 800ms var(--ease-out) both;
+  animation-delay: calc(350ms + var(--i, 0) * 100ms);
+}
+@keyframes hero-underline {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Ангиллын товч эсвэл гарчгийн үг дээр очиход тухайн ангиллын цэгүүд тодорно (JS-гүй). */
+.heroGrid:has([data-hl='0']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='0']),
+.heroGrid:has([data-hl='1']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='1']),
+.heroGrid:has([data-hl='2']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='2']),
+.heroGrid:has([data-hl='3']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='3']),
+.heroGrid:has([data-hl='4']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='4']),
+.heroGrid:has([data-hl='5']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='5']),
+.heroGrid:has([data-hl='6']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='6']),
+.heroGrid:has([data-hl='7']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='7']) {
+  opacity: 0.18;
+}

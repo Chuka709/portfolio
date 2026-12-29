@@ -192,3 +192,59 @@ test.describe('JS-гүй', () => {
     })
   }
 })
+
+test.describe('хөдөлгөөн (5-р шат)', () => {
+  test('нүүрний газрын зураг: төсөл бүр цэгтэй, ангиллын товч дээр очиход бусад цэг бүдгэрнэ', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const pins = page.locator('[data-pin]')
+    expect(await pins.count()).toBeGreaterThan(1)
+    const chip = page.locator('figcaption a[data-hl]').first()
+    const ci = await chip.getAttribute('data-hl')
+    await chip.hover()
+    const opacities = await pins.evaluateAll((els) =>
+      els.map((el) => [el.getAttribute('data-ci'), Number(getComputedStyle(el).opacity)] as const),
+    )
+    for (const [c, o] of opacities) expect(o).toBe(c === ci ? 1 : 0.18)
+  })
+
+  test('гарчгийн тодруулсан үг ангиллын өнгөт зураастай, анимэшн дуусаад бүтэн харагдана', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const mark = page.locator('h1 em[data-hl]').first()
+    await expect(mark).toBeVisible()
+    await page.waitForTimeout(1600)
+    const transform = await mark.evaluate((el) => getComputedStyle(el, '::after').transform)
+    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform)
+  })
+
+  test('хөдөлгөөнт анимэшнүүд хязгаартай: 5 секундын дараа юу ч хөдлөхгүй', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await page.waitForTimeout(6500)
+    const running = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.timeline instanceof DocumentTimeline)
+        .map((a) => (a as CSSAnimation).animationName ?? 'anim'),
+    )
+    expect(running).toEqual([])
+  })
+
+  test('картаас кейс рүү шилжихэд алдаагүй (view transition)', async ({ page }) => {
+    const errors = watchConsole(page)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/work')
+    await page.locator('a[href="/work/nomada"]').first().click()
+    await expect(page).toHaveURL(/\/work\/nomada$/)
+    await expect(page.locator('h1')).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/work$/)
+    expect(errors).toEqual([])
+  })
+})
