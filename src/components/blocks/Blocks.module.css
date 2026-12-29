@@ -161,30 +161,26 @@
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
 }
-/* Тодруулсан үгийн ангиллын өнгөт доогуур зураас: зөвхөн transform (scaleX). */
+/* Тодруулсан үгийн ангиллын өнгөт доогуур зураас. Мөр хооронд тасрах үг, дараах таслалыг
+   салгахгүйн тулд inline хэвээр, background-аар (анимэшн нэг удаа, 0.8 с). */
 .mark {
-  position: relative;
-  display: inline-block;
-  color: inherit;
+  background-image: linear-gradient(var(--cat, currentColor), var(--cat, currentColor));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 0.07em;
 }
-.mark::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.02em;
-  height: 0.07em;
-  background: var(--cat, currentColor);
-  transform-origin: left;
-}
-.markAnim::after {
+.markAnim {
   animation: hero-underline 800ms var(--ease-out) both;
   animation-delay: calc(350ms + var(--i, 0) * 100ms);
 }
 @keyframes hero-underline {
   from {
-    transform: scaleX(0);
+    background-size: 0 0.07em;
   }
+}
+/* Газрын зурагтай үед гарчиг баганадаа багтах хэмжээтэй (дизайн: 40 → 76 px). */
+.heroGrid .heroTitle {
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
 }
 /* Ангиллын товч эсвэл гарчгийн үг дээр очиход тухайн ангиллын цэгүүд тодорно (JS-гүй). */
 .heroGrid:has([data-hl='0']:is(:hover, :focus-visible)) [data-pin]:not([data-ci='0']),

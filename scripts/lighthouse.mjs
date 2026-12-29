@@ -43,7 +43,20 @@ for (const preset of PRESETS) {
       '--chrome-flags=--headless=new --no-sandbox',
     ]
     if (preset === 'desktop') args.push('--preset=desktop')
-    await run('pnpm', ['exec', 'lighthouse', ...args], { maxBuffer: 64 * 1024 * 1024 })
+    // Lighthouse заримдаа trace бичиж чадахгүй (NO_NAVSTART) — 2 удаа дахин оролдоно.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await run('pnpm', ['exec', 'lighthouse', ...args], { maxBuffer: 64 * 1024 * 1024 })
+        break
+      } catch (e) {
+        if (attempt >= 3) throw e
+        console.log(
+          `  ${name}: дахин оролдож байна (${String(e.stderr ?? e)
+            .trim()
+            .slice(0, 120)})`,
+        )
+      }
+    }
     const lhr = JSON.parse(await readFile(file, 'utf8'))
     const score = (k) => Math.round((lhr.categories[k]?.score ?? 0) * 100)
     const a = lhr.audits
@@ -62,6 +75,15 @@ for (const preset of PRESETS) {
         .filter((x) => x.score !== null && x.score < 0.9 && x.scoreDisplayMode !== 'informative')
         .map((x) => `${x.id} (${x.displayValue ?? x.score})`)
       row.note = failing.slice(0, 8).join(', ')
+      // Нарийвчилсан: аль элемент, ямар консолын алдаа.
+      for (const id of ['errors-in-console', 'label-content-name-mismatch', 'redirects']) {
+        const items = a[id]?.score !== null && a[id]?.score < 1 ? (a[id].details?.items ?? []) : []
+        for (const it of items.slice(0, 3))
+          console.log(
+            `  ${name} ${id}:`,
+            JSON.stringify(it.node?.snippet ?? it.description ?? it.url ?? it).slice(0, 300),
+          )
+      }
     }
     rows.push(row)
     console.log(JSON.stringify(row))

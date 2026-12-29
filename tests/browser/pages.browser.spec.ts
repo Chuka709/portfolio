@@ -255,6 +255,13 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
   // Дунд зэргийн утас: CPU 4 дахин удаан. Товч дарахаас дэлгэц шинэчлэгдэх хүртэл ≤ 150 мс.
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
 
+  // Хуудас ачаалж, React hydrate хийж дуусахыг хүлээнэ (хэрэглэгч уншиж байгаад дарна).
+  async function settled(page: Page) {
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(
+      () => new Promise((r) => requestIdleCallback(() => r(null), { timeout: 2000 })),
+    )
+  }
   async function slowCpu(page: Page) {
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
@@ -281,6 +288,7 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
   test('цэс, горимын товч', async ({ page }) => {
     await page.goto('/')
     await slowCpu(page)
+    await settled(page)
     await observe(page)
     await page.locator('button[aria-controls="site-menu"]').tap()
     await page.locator('button[aria-controls="site-menu"]').tap()
@@ -293,6 +301,7 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
   test('Төслүүдийн шүүлтүүр ба харагдац', async ({ page }) => {
     await page.goto('/work')
     await slowCpu(page)
+    await settled(page)
     await observe(page)
     const filters = page.getByRole('group', { name: 'Ангиллаар шүүх' }).getByRole('button')
     await filters.nth(1).tap()
