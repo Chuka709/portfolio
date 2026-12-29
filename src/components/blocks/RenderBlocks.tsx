@@ -6,13 +6,14 @@ import { ImageSlot } from '@/components/ui/ImageSlot'
 import { IndexList, IndexRow } from '@/components/ui/IndexRow'
 import { NoteRow } from '@/components/ui/NoteRow'
 import { ProjectCard } from '@/components/ui/ProjectCard'
-import { getLatestNotes, getProjectSummaries } from '@/lib/blockData'
+import { getCategories, getLatestNotes, getProjectSummaries } from '@/lib/blockData'
 import { localePath, t } from '@/i18n'
 import type { Locale } from '@/lib/pagePaths'
-import { safeHref } from '@/lib/ui'
+import { categoryStyle, safeHref } from '@/lib/ui'
 import type { Media, Page } from '@/payload-types'
 
 import styles from './Blocks.module.css'
+import { HeroMap } from './HeroMap'
 import { RichTextContent } from './RichTextContent'
 import { BlockHeading, Section } from './Section'
 
@@ -23,17 +24,24 @@ type Link = { label?: string | null; href?: string | null } | null | undefined
 const hasLink = (l: Link): l is { label: string; href: string } =>
   Boolean(l?.label && safeHref(l?.href))
 
-/** *үг* → <em>үг</em>. HTML биш, React элемент тул XSS-гүй. */
-function emphasize(text: string): React.ReactNode[] {
-  return text
-    .split(/(\*[^*\n]{1,40}\*)/g)
-    .map((part, i) =>
-      /^\*[^*]+\*$/.test(part) ? (
-        <em key={i}>{part.slice(1, -1)}</em>
-      ) : (
-        <React.Fragment key={i}>{part}</React.Fragment>
-      ),
-    )
+/**
+ * *үг* → <em>үг</em>. HTML биш, React элемент тул XSS-гүй. `decorate` өгвөл тодруулсан үг бүрт
+ * (дарааллаар) нэмэлт атрибут: нүүрний гарчгийн ангиллын өнгөт доогуур зураас, газрын зургийн холбоо.
+ */
+function emphasize(
+  text: string,
+  decorate?: (i: number) => React.HTMLAttributes<HTMLElement> | undefined,
+): React.ReactNode[] {
+  let n = 0
+  return text.split(/(\*[^*\n]{1,40}\*)/g).map((part, i) =>
+    /^\*[^*]+\*$/.test(part) ? (
+      <em key={i} {...decorate?.(n++)}>
+        {part.slice(1, -1)}
+      </em>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    ),
+  )
 }
 
 const projectHref = (slug: string, locale: Locale) =>
@@ -42,34 +50,86 @@ const projectHref = (slug: string, locale: Locale) =>
 /** CMS-ийн дотоод холбоосыг тухайн хэлний зам болгоно (/work → /en/work). */
 const lhref = (href: string, locale: Locale) => localePath(locale, safeHref(href) ?? href)
 
-function Hero({ block, first, locale }: { block: Of<'hero'>; first: boolean; locale: Locale }) {
+async function Hero({
+  block,
+  first,
+  locale,
+  withMap,
+}: {
+  block: Of<'hero'>
+  first: boolean
+  locale: Locale
+  withMap: boolean
+}) {
   const H = first ? 'h1' : 'h2'
   // Эхний дэлгэцийн блок (LCP): гадна хүрээ scroll-reveal-гүй, гарчиг зөвхөн transform.
   const settings = first ? { ...block.settings, animation: 'off' as const } : block.settings
+  const animated = block.settings?.animation !== 'off'
+  const showMap = withMap && block.showProjectMap !== false
+  const [projects, categories] = showMap
+    ? await Promise.all([getProjectSummaries(locale), getCategories(locale)])
+    : [[], []]
+  const hasMap = projects.length > 0
+  const d = t(locale).blocks
+  // Тодруулсан үг бүр дарааллаараа ангиллын өнгөтэй доогуур зураас (газрын зураг байгаа үед).
+  const decorate = hasMap
+    ? (i: number) => {
+        const c = categories[i]
+        if (!c) return undefined
+        return {
+          className: animated ? `${styles.mark} ${styles.markAnim}` : styles.mark,
+          'data-hl': i,
+          style: { ...categoryStyle(c), '--i': i } as React.CSSProperties,
+        }
+      }
+    : undefined
   return (
     <Section settings={settings}>
-      <div className={styles.hero}>
-        {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
-        {/* LCP элемент: зөвхөн transform хөдөлгөөн (.rise-t), opacity 0-ээс эхлэхгүй. */}
-        <H className={`${styles.heroTitle} ${block.settings?.animation === 'off' ? '' : 'rise-t'}`}>
-          {emphasize(block.title)}
-        </H>
-        {block.text && <p className={styles.lead}>{block.text}</p>}
-        {(hasLink(block.primary) || hasLink(block.secondary)) && (
-          <div className={styles.actions}>
-            {hasLink(block.primary) && (
-              <Button href={lhref(block.primary.href, locale)} variant="primary" size="lg" arrow>
-                {block.primary.label}
-              </Button>
-            )}
-            {hasLink(block.secondary) && (
-              <Button href={lhref(block.secondary.href, locale)} variant="secondary" size="lg">
-                {block.secondary.label}
-              </Button>
-            )}
+      <div className={hasMap ? styles.heroGrid : undefined}>
+        <div className={styles.hero}>
+          {block.eyebrow && <p className={`eyebrow ${animated ? 'rise' : ''}`}>{block.eyebrow}</p>}
+          {/* LCP элемент: зөвхөн transform хөдөлгөөн (.rise-t), opacity 0-ээс эхлэхгүй. */}
+          <H className={`${styles.heroTitle} ${animated ? 'rise-t' : ''}`}>
+            {emphasize(block.title, decorate)}
+          </H>
+          {block.text && (
+            <p
+              className={`${styles.lead} ${animated ? 'rise' : ''}`}
+              style={{ '--d': '120ms' } as React.CSSProperties}
+            >
+              {block.text}
+            </p>
+          )}
+          {(hasLink(block.primary) || hasLink(block.secondary)) && (
+            <div className={`${styles.actions} ${animated ? 'rise-t' : ''}`}>
+              {hasLink(block.primary) && (
+                <Button href={lhref(block.primary.href, locale)} variant="primary" size="lg" arrow>
+                  {block.primary.label}
+                </Button>
+              )}
+              {hasLink(block.secondary) && (
+                <Button href={lhref(block.secondary.href, locale)} variant="secondary" size="lg">
+                  {block.secondary.label}
+                </Button>
+              )}
+            </div>
+          )}
+          {block.availability && <span className={styles.availability}>{block.availability}</span>}
+        </div>
+        {hasMap && (
+          <div
+            className={animated ? 'rise' : undefined}
+            style={{ '--d': '200ms' } as React.CSSProperties}
+          >
+            <HeroMap
+              projects={projects}
+              categories={categories}
+              hrefFor={(slug) => projectHref(slug, locale)}
+              workHref={(cat) => `${localePath(locale, '/work')}?cat=${encodeURIComponent(cat)}`}
+              labels={d.map}
+            />
           </div>
         )}
-        {block.availability && <span className={styles.availability}>{block.availability}</span>}
       </div>
     </Section>
   )
@@ -273,9 +333,12 @@ function Gallery({ block }: { block: Of<'gallery'> }) {
 export async function RenderBlocks({
   blocks,
   locale,
+  projectMap = false,
 }: {
   blocks: Page['layout'] | null | undefined
   locale: Locale
+  /** Нүүр хуудсанд л: эхний hero-д төслийн газрын зураг (hero-ийн «газрын зураг харуулах»-аар унтраана). */
+  projectMap?: boolean
 }) {
   if (!blocks?.length) return null
   return (
@@ -284,7 +347,15 @@ export async function RenderBlocks({
         const key = block.id ?? `${block.blockType}-${index}`
         switch (block.blockType) {
           case 'hero':
-            return <Hero key={key} block={block} first={index === 0} locale={locale} />
+            return (
+              <Hero
+                key={key}
+                block={block}
+                first={index === 0}
+                locale={locale}
+                withMap={projectMap && index === 0}
+              />
+            )
           case 'paths':
             return <Paths key={key} block={block} locale={locale} />
           case 'featuredProjects':

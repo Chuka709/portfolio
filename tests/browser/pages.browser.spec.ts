@@ -83,7 +83,9 @@ for (const theme of THEMES) {
             return { scroll: document.documentElement.scrollWidth - vw, wide }
           })
           await page.screenshot({
-            path: `test-results/screens/${theme}/${wName}/${name}.png`,
+            path: `test-results/screens/${theme}/${wName}/${name}.jpg`,
+            type: 'jpeg',
+            quality: 70,
             fullPage: true,
             animations: 'disabled',
           })
@@ -191,4 +193,121 @@ test.describe('JS-гүй', () => {
       expect(stillHidden).toEqual([])
     })
   }
+})
+
+test.describe('хөдөлгөөн (5-р шат)', () => {
+  test('нүүрний газрын зураг: төсөл бүр цэгтэй, ангиллын товч дээр очиход бусад цэг бүдгэрнэ', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const pins = page.locator('[data-pin]')
+    expect(await pins.count()).toBeGreaterThan(1)
+    const chip = page.locator('figcaption a[data-hl]').first()
+    const ci = await chip.getAttribute('data-hl')
+    await chip.hover()
+    const opacities = await pins.evaluateAll((els) =>
+      els.map((el) => [el.getAttribute('data-ci'), Number(getComputedStyle(el).opacity)] as const),
+    )
+    for (const [c, o] of opacities) expect(o).toBe(c === ci ? 1 : 0.18)
+  })
+
+  test('гарчгийн тодруулсан үг ангиллын өнгөт зураастай, анимэшн дуусаад бүтэн харагдана', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const mark = page.locator('h1 em[data-hl]').first()
+    await expect(mark).toBeVisible()
+    await page.waitForTimeout(1600)
+    const size = await mark.evaluate((el) => getComputedStyle(el).backgroundSize)
+    expect(size.startsWith('100%')).toBe(true)
+  })
+
+  test('хөдөлгөөнт анимэшнүүд хязгаартай: 5 секундын дараа юу ч хөдлөхгүй', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await page.waitForTimeout(6500)
+    const running = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.timeline instanceof DocumentTimeline)
+        .map((a) => (a as CSSAnimation).animationName ?? 'anim'),
+    )
+    expect(running).toEqual([])
+  })
+
+  test('картаас кейс рүү шилжихэд алдаагүй (view transition)', async ({ page }) => {
+    const errors = watchConsole(page)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/work')
+    await page.locator('a[href="/work/nomada"]').first().click()
+    await expect(page).toHaveURL(/\/work\/nomada$/)
+    await expect(page.locator('h1')).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/work$/)
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('утсан дээрх хариу хурд (INP)', () => {
+  // Дунд зэргийн утас: CPU 4 дахин удаан. Товч дарахаас дэлгэц шинэчлэгдэх хүртэл ≤ 150 мс.
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
+
+  // Хуудас ачаалж, React hydrate хийж дуусахыг хүлээнэ (хэрэглэгч уншиж байгаад дарна).
+  async function settled(page: Page) {
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(
+      () => new Promise((r) => requestIdleCallback(() => r(null), { timeout: 2000 })),
+    )
+  }
+  async function slowCpu(page: Page) {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  }
+  async function observe(page: Page) {
+    await page.evaluate(() => {
+      const w = window as unknown as { __inp: number[] }
+      w.__inp = []
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.__inp.push(e.duration)
+      }).observe({
+        type: 'event',
+        durationThreshold: 16,
+        buffered: true,
+      } as PerformanceObserverInit)
+    })
+  }
+  const worst = (page: Page) =>
+    page.evaluate(async () => {
+      await new Promise((r) => setTimeout(r, 300))
+      return Math.max(0, ...(window as unknown as { __inp: number[] }).__inp)
+    })
+
+  test('цэс, горимын товч', async ({ page }) => {
+    await page.goto('/')
+    await slowCpu(page)
+    await settled(page)
+    await observe(page)
+    await page.locator('button[aria-controls="site-menu"]').tap()
+    await page.locator('button[aria-controls="site-menu"]').tap()
+    await page.getByRole('button', { name: 'Бараан горим руу шилжих' }).tap()
+    const ms = await worst(page)
+    console.log(`INP (цэс, горим): ${Math.round(ms)} мс`)
+    expect(ms).toBeLessThanOrEqual(150)
+  })
+
+  test('Төслүүдийн шүүлтүүр ба харагдац', async ({ page }) => {
+    await page.goto('/work')
+    await slowCpu(page)
+    await settled(page)
+    await observe(page)
+    const filters = page.getByRole('group', { name: 'Ангиллаар шүүх' }).getByRole('button')
+    await filters.nth(1).tap()
+    await filters.nth(0).tap()
+    const ms = await worst(page)
+    console.log(`INP (шүүлтүүр): ${Math.round(ms)} мс`)
+    expect(ms).toBeLessThanOrEqual(150)
+  })
 })

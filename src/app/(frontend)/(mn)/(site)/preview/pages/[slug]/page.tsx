@@ -55,7 +55,7 @@ export default async function PagePreview({
   return (
     <>
       <LivePreviewRefresh serverURL={payload.config.serverURL || ''} />
-      <RenderBlocks blocks={page.layout} locale={locale} />
+      <RenderBlocks blocks={page.layout} locale={locale} projectMap={page.slug === 'home'} />
     </>
   )
 }

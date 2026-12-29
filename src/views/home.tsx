@@ -36,5 +36,5 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const page = await loadHome(locale)
   const fallback = locale === 'en' ? DEFAULT_HOME_BLOCKS_EN : DEFAULT_HOME_BLOCKS
   const blocks = page?.layout?.length ? page.layout : fallback
-  return <RenderBlocks blocks={blocks} locale={locale} />
+  return <RenderBlocks blocks={blocks} locale={locale} projectMap />
 }

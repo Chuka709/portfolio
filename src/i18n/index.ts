@@ -34,7 +34,8 @@ const mn = {
   dateLocale: 'mn-MN',
   skip: 'Үндсэн агуулга руу',
   home: 'Нүүр',
-  homeAria: (name: string) => `${name}, нүүр хуудас`,
+  // Харагдах бичиг (нэр, үүрэг) нэрийн эхэнд байна (WCAG 2.5.3 «Label in Name»).
+  homeAria: (name: string, role: string) => `${name} ${role}, нүүр хуудас`,
   role: 'хөгжүүлэгч',
   mainNav: 'Үндсэн цэс',
   cta: 'Хамтран ажиллах',
@@ -42,7 +43,7 @@ const mn = {
   menuClose: 'Цэс хаах',
   toDark: 'Бараан горим руу шилжих',
   toLight: 'Цайвар горим руу шилжих',
-  langSwitch: { label: 'EN', aria: 'English version', hrefLang: 'en' },
+  langSwitch: { label: 'EN', aria: 'EN, English version', hrefLang: 'en' },
   footer: {
     title1: 'Хамтдаа',
     title2: 'бүтээе.',
@@ -76,7 +77,14 @@ const mn = {
     text: 'Холбоос хуучирсан эсвэл буруу бичигдсэн байж магадгүй.',
     other: '',
   },
-  blocks: { noFeatured: 'Нийтлэгдсэн онцлох төсөл алга.' },
+  blocks: {
+    noFeatured: 'Нийтлэгдсэн онцлох төсөл алга.',
+    map: {
+      aria: 'Төслүүдийг газрын зураг дээрх дугаартай цэгээр харуулсан хэв маяг',
+      badge: 'Төслийн газрын зураг',
+      legend: 'Ангиллууд',
+    },
+  },
   work: {
     title: 'Төслүүд',
     description: 'Систем, газрын зураг, тоглоом, ном, контент: миний бүтээсэн бүх төсөл ангиллаар.',
@@ -163,7 +171,7 @@ const en: Dict = {
   dateLocale: 'en-GB',
   skip: 'Skip to content',
   home: 'Home',
-  homeAria: (name: string) => `${name}, home`,
+  homeAria: (name: string, role: string) => `${name} ${role}, home`,
   role: 'developer',
   mainNav: 'Main menu',
   cta: 'Work with me',
@@ -171,7 +179,7 @@ const en: Dict = {
   menuClose: 'Close menu',
   toDark: 'Switch to dark mode',
   toLight: 'Switch to light mode',
-  langSwitch: { label: 'MN', aria: 'Монгол хувилбар', hrefLang: 'mn' },
+  langSwitch: { label: 'MN', aria: 'MN, Монгол хувилбар', hrefLang: 'mn' },
   footer: {
     title1: "Let's build",
     title2: 'together.',
@@ -205,7 +213,14 @@ const en: Dict = {
     text: 'The link may be out of date, or this page is not available in English yet.',
     other: 'Монгол хувилбар',
   },
-  blocks: { noFeatured: 'No featured projects published yet.' },
+  blocks: {
+    noFeatured: 'No featured projects published yet.',
+    map: {
+      aria: 'Projects shown as numbered points on a stylised map',
+      badge: 'Project map',
+      legend: 'Categories',
+    },
+  },
   work: {
     title: 'Projects',
     description: 'Systems, maps, games, books and content: everything I have built, by category.',

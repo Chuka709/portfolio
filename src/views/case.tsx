@@ -11,7 +11,7 @@ import { localePath, t, type Locale } from '@/i18n'
 import { getProjectSummaries } from '@/lib/blockData'
 import { pageMetadata } from '@/lib/metadata'
 import { formatPeriod, getPublishedProject } from '@/lib/projectData'
-import { safeHref } from '@/lib/ui'
+import { cssIdent, safeHref } from '@/lib/ui'
 import type { Category, Media, Post } from '@/payload-types'
 
 import styles from './case.module.css'
@@ -165,7 +165,11 @@ export async function CaseView({ params, locale }: { params: Params; locale: Loc
       </header>
 
       {cover && (
-        <div className={`wrap ${styles.cover}`}>
+        <div
+          className={`wrap ${styles.cover}`}
+          // Картын зураг энэ нүүр зураг руу томорч шилжинэ (cross-document view transition, ижил нэр).
+          style={{ viewTransitionName: cssIdent('art', p.slug) }}
+        >
           <ImageSlot
             src={cover.sizes?.cover?.url ?? cover.url}
             alt={cover.alt}

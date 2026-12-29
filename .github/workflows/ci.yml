@@ -103,5 +103,6 @@ jobs:
             test-results/screens
             test-results/lighthouse
             test-results/**/*.png
+            test-results/**/*.jpg
           retention-days: 14
           if-no-files-found: ignore
