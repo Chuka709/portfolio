@@ -64,3 +64,15 @@ test('нүүр хуудасны эхний JS gzip-ээр хязгаараас �
   console.log(`Нүүр хуудасны JS: ${(total / 1024).toFixed(1)} KB (gzip)`)
   expect(total).toBeLessThan(LIMIT)
 })
+
+test('урьдчилан ачаалах фонт 2 файл, нийт 120 KB-аас бага', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  const fonts = [...html.matchAll(/<link[^>]+rel="preload"[^>]+as="font"[^>]*>/g)].map(
+    (m) => /href="([^"]+)"/.exec(m[0])?.[1] ?? '',
+  )
+  expect(fonts.length).toBeLessThanOrEqual(2)
+  let total = 0
+  for (const href of fonts) total += (await (await request.get(href)).body()).length
+  console.log(`Урьдчилан ачаалах фонт: ${fonts.length} файл, ${(total / 1024).toFixed(1)} KB`)
+  expect(total).toBeLessThan(120 * 1024)
+})

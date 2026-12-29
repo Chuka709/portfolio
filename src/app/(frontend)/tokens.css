@@ -17,6 +17,7 @@
   --cat-content-bg: #f4e8d2;
 
   --font-display: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  --font-display-italic: var(--font-playfair-italic), Georgia, 'Times New Roman', serif;
   --font-body: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
@@ -100,6 +101,12 @@ a {
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.05;
+}
+.display em,
+.display i {
+  font-family: var(--font-display-italic);
+  font-style: italic;
+  font-weight: 500;
 }
 .mono {
   font-family: var(--font-mono);
