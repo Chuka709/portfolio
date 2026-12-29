@@ -142,6 +142,34 @@ describe('Төсөл оруулах нэгдсэн загвар (сервер)',
     expect(published._status).toBe('published')
   })
 
+  it('нийтэлсэн төслийн англи хувилбарыг засахад монгол хувилбар хөндөгдөхгүй', async () => {
+    const doc = await payload.create({
+      collection: 'projects',
+      data: completeProject(category, cover, screens, { slug: 'en-keep' }),
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'projects',
+      id: doc.id,
+      locale: 'en',
+      data: completeProject(category, cover, screens, {
+        slug: 'en-keep',
+        title: 'Nomada EN',
+        summary: 'GPS tracking platform',
+      }),
+      overrideAccess: true,
+    })
+    const all = (await payload.findByID({
+      collection: 'projects',
+      id: doc.id,
+      locale: 'all',
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as { title: Record<string, string>; summary: Record<string, string> }
+    expect(all.title).toMatchObject({ mn: 'Nomada', en: 'Nomada EN' })
+    expect(all.summary).toMatchObject({ mn: 'GPS хяналтын платформ', en: 'GPS tracking platform' })
+  })
+
   it('SVG лого цэвэрлэгдэж хадгалагдана', async () => {
     const doc = await payload.create({
       collection: 'media',

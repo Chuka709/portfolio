@@ -30,7 +30,9 @@ export function ProjectCard({
   priority,
   showCategory,
   headingLevel = 3,
+  locale = 'mn',
 }: {
+  locale?: 'mn' | 'en'
   project: ProjectSummary
   href: string
   sizes?: string
@@ -68,7 +70,7 @@ export function ProjectCard({
             meta
           )}
         </span>
-        <StatusLabel status={project.status} />
+        <StatusLabel status={project.status} locale={locale} />
       </div>
       <H className={styles.title}>
         {project.title}

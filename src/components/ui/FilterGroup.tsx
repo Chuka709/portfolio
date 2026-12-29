@@ -19,6 +19,8 @@ type Props = {
   noun?: string
   /** URL-ийн ?cat=-тэй холбох (хуваалцах боломжтой). */
   syncUrl?: boolean
+  /** Төлөвийн мөр: {n} ба {noun}-ийг орлуулна. */
+  shownTemplate?: string
 }
 
 const ALL = 'all'
@@ -59,6 +61,7 @@ export function FilterGroup({
   allLabel = 'Бүгд',
   noun = 'төсөл',
   syncUrl = true,
+  shownTemplate = '{n} {noun} харагдаж байна',
 }: Props) {
   const [local, setLocal] = useState<string>(ALL)
   const fromUrl = useSyncExternalStore(subscribeUrl, urlSnapshot, serverSnapshot)
@@ -115,7 +118,7 @@ export function FilterGroup({
   return (
     <>
       <p className={styles.status} role="status" aria-live="polite">
-        {shown} {noun} харагдаж байна
+        {shownTemplate.replace('{n}', String(shown)).replace('{noun}', noun)}
       </p>
       <div className={styles.bar} role="group" aria-label={label} aria-controls={targetId}>
         <button

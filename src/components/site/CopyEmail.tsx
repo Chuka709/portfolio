@@ -5,7 +5,13 @@ import React, { useState } from 'react'
 import styles from './Footer.module.css'
 
 /** Имэйл хаягийг хуулах товч. Clipboard хаалттай бол mailto руу шилжинэ. */
-export function CopyEmail({ email }: { email: string }) {
+export function CopyEmail({
+  email,
+  labels = { copy: 'Имэйл хуулах', copied: 'Хуулсан' },
+}: {
+  email: string
+  labels?: { copy: string; copied: string }
+}) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -20,7 +26,7 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <button type="button" className={styles.copy} onClick={copy}>
-      <span aria-live="polite">{copied ? 'Хуулсан' : 'Имэйл хуулах'}</span>
+      <span aria-live="polite">{copied ? labels.copied : labels.copy}</span>
     </button>
   )
 }

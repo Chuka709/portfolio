@@ -6,7 +6,11 @@ import styles from './Header.module.css'
 import { getEffectiveTheme, setThemePref, subscribeTheme } from './theme'
 
 /** Header-ийн товч: цайвар ↔ бараан. Системийн горимд буцахыг footer-ийн тохиргооноос. */
-export function ThemeToggle() {
+export function ThemeToggle({
+  labels = { toDark: 'Бараан горим руу шилжих', toLight: 'Цайвар горим руу шилжих' },
+}: {
+  labels?: { toDark: string; toLight: string }
+}) {
   // Сервер горимыг мэдэхгүй тул 'light'; hydration-ы дараа жинхэнэ утга.
   const theme = useSyncExternalStore(subscribeTheme, getEffectiveTheme, () => 'light' as const)
   const next = theme === 'dark' ? 'light' : 'dark'
@@ -15,7 +19,7 @@ export function ThemeToggle() {
       type="button"
       className={styles.themeButton}
       onClick={() => setThemePref(next)}
-      aria-label={next === 'dark' ? 'Бараан горим руу шилжих' : 'Цайвар горим руу шилжих'}
+      aria-label={next === 'dark' ? labels.toDark : labels.toLight}
     >
       {/* Хоёр дүрсийг CSS горимоор харуулна: hydration-оос өмнө ч зөв дүрс */}
       <svg

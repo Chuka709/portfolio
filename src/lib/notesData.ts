@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 
 import type { NoteSummary } from '@/components/ui/NoteRow'
 import type { CategoryRef } from '@/components/ui/types'
-import type { Locale } from '@/lib/pagePaths'
+import { type Locale, noFallback } from '@/lib/pagePaths'
 import { readingMinutes } from '@/lib/siteHelpers'
 import type { Category, Post } from '@/payload-types'
 
@@ -35,6 +35,7 @@ const projectsByNote = async (locale: Locale): Promise<Map<number, ProjectRef[]>
   const { docs } = await payload.find({
     collection: 'projects',
     locale,
+    ...noFallback(locale),
     depth: 1,
     limit: 100,
     sort: 'order',
@@ -45,6 +46,7 @@ const projectsByNote = async (locale: Locale): Promise<Map<number, ProjectRef[]>
   })
   const map = new Map<number, ProjectRef[]>()
   for (const p of docs) {
+    if (!p.title) continue
     const ref = { slug: p.slug, title: p.title, category: categoryRef(p.category) }
     for (const post of p.relatedPosts ?? []) {
       const id = typeof post === 'object' ? post.id : post
@@ -61,6 +63,7 @@ export const getPublishedNotes = unstable_cache(
       payload.find({
         collection: 'posts',
         locale,
+        ...noFallback(locale),
         depth: 0,
         limit: 200,
         sort: '-publishedAt',
@@ -70,18 +73,20 @@ export const getPublishedNotes = unstable_cache(
       }),
       projectsByNote(locale),
     ])
-    return docs.map((d) => {
-      const project = projects.get(d.id)?.[0]
-      return {
-        slug: d.slug,
-        title: d.title,
-        excerpt: d.excerpt,
-        publishedAt: d.publishedAt as string,
-        readingMinutes: readingMinutes(d.content),
-        projectName: project?.title ?? null,
-        category: project?.category ?? null,
-      }
-    })
+    return docs
+      .filter((d) => d.title)
+      .map((d) => {
+        const project = projects.get(d.id)?.[0]
+        return {
+          slug: d.slug,
+          title: d.title,
+          excerpt: d.excerpt,
+          publishedAt: d.publishedAt as string,
+          readingMinutes: readingMinutes(d.content),
+          projectName: project?.title ?? null,
+          category: project?.category ?? null,
+        }
+      })
   },
   ['published-notes'],
   { tags: ['posts', 'projects', 'categories'], revalidate: 60 * 60 * 24 },
@@ -97,6 +102,7 @@ export const getPublishedNote = unstable_cache(
     const { docs } = await payload.find({
       collection: 'posts',
       locale,
+      ...noFallback(locale),
       depth: 1,
       limit: 1,
       overrideAccess: false,
@@ -107,7 +113,7 @@ export const getPublishedNote = unstable_cache(
       },
     })
     const post = docs[0] as Post | undefined
-    if (!post) return null
+    if (!post?.title) return null
     const projects = (await projectsByNote(locale)).get(post.id) ?? []
     return { post, projects, minutes: readingMinutes(post.content) }
   },
