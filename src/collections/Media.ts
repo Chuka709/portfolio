@@ -1,18 +1,61 @@
-import type { CollectionConfig } from 'payload'
+import { readFile } from 'node:fs/promises'
+
+import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 
 import { isStaff } from '@/access'
+import { RASTER_MIME_TYPES, SVG_MIME_TYPE, VIDEO_MIME_TYPES } from '@/lib/projectTemplate'
+import { sanitizeSvg, SvgSanitizeError } from '@/lib/svgSanitize'
 
 /**
  * Зургийн хэмжээ нэгдсэн загварын дагуу. Нэг удаа үүсгээд Storage-д хадгална.
- * SVG-г одоохондоо хүлээж авахгүй: цэвэрлэгч (sanitizer) 3-р шатанд нэмэгдэнэ.
+ * SVG (лого, архитектурын зураг) нь хадгалахаас өмнө allowlist цэвэрлэгчээр дахин бүтээгдэнэ.
  */
-export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-export const VIDEO_MIME_TYPES = ['video/mp4', 'video/webm']
+export const IMAGE_MIME_TYPES = [...RASTER_MIME_TYPES]
+export { VIDEO_MIME_TYPES }
+
+const looksLikeSvg = (file: { mimetype?: string; name?: string }) =>
+  file.mimetype === SVG_MIME_TYPE || /\.svgz?$/i.test(file.name ?? '')
+
+/**
+ * SVG-г Payload-ийн шалгалт, хадгалалтаас өмнө цэвэрлэнэ: эх файл биш, цэвэрлэсэн
+ * хувилбар л Storage-д орно. svgz (шахсан) хүлээж авахгүй.
+ */
+const sanitizeSvgUpload: CollectionBeforeOperationHook = async ({ args, operation, req }) => {
+  if (operation !== 'create' && operation !== 'update') return args
+  const file = req.file
+  if (!file || !looksLikeSvg(file)) return args
+  if (/\.svgz$/i.test(file.name ?? '')) {
+    throw new APIError('Шахсан SVG (.svgz) хүлээж авахгүй.', 400, undefined, true)
+  }
+  const data =
+    file.data && file.data.length > 0
+      ? file.data
+      : file.tempFilePath
+        ? await readFile(file.tempFilePath)
+        : null
+  if (!data) return args
+  try {
+    const clean = Buffer.from(sanitizeSvg(data), 'utf8')
+    req.file = {
+      ...file,
+      data: clean,
+      size: clean.length,
+      mimetype: SVG_MIME_TYPE,
+      tempFilePath: undefined,
+    }
+  } catch (e) {
+    const message = e instanceof SvgSanitizeError ? e.message : 'SVG-ийг уншиж чадсангүй.'
+    throw new APIError(message, 400, undefined, true)
+  }
+  return args
+}
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Зураг, видео', plural: 'Зураг, видео' },
   admin: { group: 'Контент' },
+  hooks: { beforeOperation: [sanitizeSvgUpload] },
   access: {
     // Нийтийн сайтад зураг харагдах ёстой; бичих эрх зөвхөн ажилтанд.
     read: () => true,
@@ -32,7 +75,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    mimeTypes: [...IMAGE_MIME_TYPES, ...VIDEO_MIME_TYPES],
+    mimeTypes: [...IMAGE_MIME_TYPES, SVG_MIME_TYPE, ...VIDEO_MIME_TYPES],
     focalPoint: true,
     crop: true,
     formatOptions: { format: 'webp', options: { quality: 82 } },

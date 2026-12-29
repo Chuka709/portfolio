@@ -1,0 +1,129 @@
+/*
+ * Админы өнгө сайтын токеноос (src/styles/tokens.css) гарна: hex утга энд бичихгүй.
+ * Payload-ийн өнгө @layer payload-default дотор тул layer-гүй энэ дүрэм түүнийг дарна.
+ * tokens.css нь light-dark()-аар хоёр горимд ажилладаг ба Payload html[data-theme]-ийг
+ * тавьдаг тул админы горим (системийнх эсвэл сонголт) сайттай ижил өнгө авна.
+ */
+
+// Payload-ийн үндсэн саарал шатлал: дэвсгэрээс (0) бэх рүү (1000).
+$steps: 0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900,
+  950, 1000;
+
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  @each $s in $steps {
+    --theme-elevation-#{$s}: color-mix(in oklab, var(--ink) #{$s * 0.1%}, var(--bg));
+  }
+  // Зураас, хүрээ, дэвсгэрийг яг токеноор.
+  --theme-elevation-50: var(--card);
+  --theme-elevation-100: var(--surface);
+  --theme-elevation-150: var(--line);
+  --theme-elevation-400: var(--line-strong);
+  --theme-elevation-800: var(--ink);
+  --theme-border-color: var(--line);
+
+  // Төлөвийн өнгө: амжилт = газрын зургийн ногоон, алдаа = --danger, анхааруулга = контентын шар.
+  @each $s in $steps {
+    @if $s > 0 and $s < 1000 {
+      $mix: 100%;
+      $ink: 0%;
+      @if $s <= 500 {
+        $mix: $s * 0.2%;
+      } @else {
+        $ink: ($s - 500) * 0.12%;
+      }
+      --theme-success-#{$s}: color-mix(
+        in oklab,
+        color-mix(in oklab, var(--cat-map-text) #{$mix}, var(--bg)) #{100% - $ink},
+        var(--ink)
+      );
+      --theme-error-#{$s}: color-mix(
+        in oklab,
+        color-mix(in oklab, var(--danger) #{$mix}, var(--bg)) #{100% - $ink},
+        var(--ink)
+      );
+      --theme-warning-#{$s}: color-mix(
+        in oklab,
+        color-mix(in oklab, var(--cat-content-text) #{$mix}, var(--bg)) #{100% - $ink},
+        var(--ink)
+      );
+    }
+  }
+
+  --theme-bg: var(--bg);
+  --theme-input-bg: var(--card);
+  --theme-text: var(--ink);
+  --accessibility-outline: 2px solid var(--focus);
+
+  // tokens.css-ийн фонт нь зөвхөн сайтад ачаалагддаг next/font-ыг заадаг тул админд
+  // Payload-ийн системийн фонтыг сэргээнэ (гадны фонт ачаалахгүй, хурд).
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --style-radius-s: var(--space-1);
+  --style-radius-m: var(--radius-control);
+  --style-radius-l: var(--radius-card);
+}
+
+// Payload-ийн системийн горим: html-д data-theme тавиагүй үед ч tokens.css-ийн
+// color-scheme: light dark төхөөрөмжийг дагана.
+
+/* — Төслийн «Бүрэн байдал» самбар — */
+.pf-completeness {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--ink);
+
+  &__title {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__count {
+    font-variant-numeric: tabular-nums;
+    color: var(--danger);
+
+    &[data-complete] {
+      color: var(--cat-map-text);
+    }
+  }
+
+  &__bar {
+    width: 100%;
+    height: var(--space-2);
+    accent-color: var(--cat-map);
+  }
+
+  &__list {
+    margin: var(--space-3) 0 0;
+    padding-inline-start: var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--muted);
+
+    li + li {
+      margin-top: var(--space-1);
+    }
+  }
+
+  &__error {
+    color: var(--danger);
+  }
+
+  &__ok {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-xs);
+    color: var(--cat-map-text);
+  }
+
+  &__note {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-xs);
+    color: var(--muted);
+  }
+}

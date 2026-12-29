@@ -4,12 +4,28 @@ import { APIError } from 'payload'
 import { isStaff, publishedOrStaff } from '@/access'
 import { slugField } from '@/fields/slug'
 import { httpsUrlField } from '@/fields/url'
+import { enforceProjectTemplate } from '@/hooks/enforceProjectTemplate'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { PROJECT_STATUSES } from '@/lib/projectStatus'
+import {
+  type MediaKind,
+  RASTER_MIME_TYPES,
+  SVG_MIME_TYPE,
+  VIDEO_MIME_TYPES,
+} from '@/lib/projectTemplate'
 
 export { PROJECT_STATUSES } from '@/lib/projectStatus'
 
 const MAX_FEATURED = 3
+
+/** Медиа сонгогчид зөвхөн тухайн талбарт тохирох төрлийг харуулна. */
+const mediaOfKind = (...kinds: MediaKind[]) => {
+  const types: string[] = []
+  if (kinds.includes('raster')) types.push(...RASTER_MIME_TYPES)
+  if (kinds.includes('svg')) types.push(SVG_MIME_TYPE)
+  if (kinds.includes('video')) types.push(...VIDEO_MIME_TYPES)
+  return () => ({ mimeType: { in: types } })
+}
 
 /** Нүүрэнд онцлох төсөл нийтдээ 3-аас хэтрэхгүй. */
 const limitFeatured: CollectionBeforeValidateHook = async ({ data, originalDoc, req }) => {
@@ -38,7 +54,11 @@ export const Projects: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'status', 'featured', '_status', 'updatedAt'],
     group: 'Контент',
-    description: 'Одтой (*) талбарууд бүрэн бол нийтэлж болно. Ноорог хадгалахад заавал биш.',
+    description:
+      'Нэгдсэн загварын 14 зүйл (*) бүрэн, зураг бүр зөв хэмжээтэй бол нийтэлж болно. Ноорог хадгалахад заавал биш.',
+    components: {
+      edit: { PublishButton: '/components/admin/ProjectPublishButton#ProjectPublishButton' },
+    },
   },
   access: {
     read: publishedOrStaff,
@@ -54,6 +74,7 @@ export const Projects: CollectionConfig = {
   defaultSort: 'order',
   hooks: {
     beforeValidate: [limitFeatured],
+    beforeChange: [enforceProjectTemplate],
     afterChange: [
       revalidateCollection('projects', (doc) =>
         typeof doc.slug === 'string' ? `/projects/${doc.slug}` : undefined,
@@ -154,6 +175,7 @@ export const Projects: CollectionConfig = {
               label: 'Нүүр зураг (16:10, 1600×1000) *',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('raster'),
               required: true,
             },
             {
@@ -161,6 +183,7 @@ export const Projects: CollectionConfig = {
               label: 'Desktop дэлгэц (16:10, 2880×1800) *',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('raster'),
               hasMany: true,
               required: true,
               minRows: 3,
@@ -171,39 +194,51 @@ export const Projects: CollectionConfig = {
               label: 'Карт (4:3, 1200×900)',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('raster'),
             },
             {
               name: 'ogImage',
               label: 'Хуваалцах зураг (1200×630)',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('raster'),
             },
             {
               name: 'mobileScreens',
               label: 'Утасны дэлгэц (1170×2532)',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('raster'),
               hasMany: true,
               maxRows: 4,
             },
-            { name: 'logo', label: 'Лого, дүрс (512×512)', type: 'upload', relationTo: 'media' },
+            {
+              name: 'logo',
+              label: 'Лого, дүрс (SVG эсвэл 512×512)',
+              type: 'upload',
+              relationTo: 'media',
+              filterOptions: mediaOfKind('svg', 'raster'),
+            },
             {
               name: 'video',
               label: 'Богино видео (≤15 сек, ≤8 MB)',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('video'),
             },
             {
               name: 'architectureImage',
-              label: 'Архитектурын зураг',
+              label: 'Архитектурын зураг (SVG)',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('svg', 'raster'),
             },
             {
               name: 'categoryExtras',
               label: 'Ангиллын нэмэлт зураг',
               type: 'upload',
               relationTo: 'media',
+              filterOptions: mediaOfKind('raster', 'video'),
               hasMany: true,
               maxRows: 6,
             },
@@ -347,6 +382,14 @@ export const Projects: CollectionConfig = {
       ],
     },
     slugField(),
+    {
+      name: 'completeness',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/ProjectCompleteness#ProjectCompleteness' },
+      },
+    },
     {
       name: 'featured',
       label: 'Нүүрэнд онцлох',

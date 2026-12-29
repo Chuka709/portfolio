@@ -48,6 +48,9 @@ importers:
       react-dom:
         specifier: 19.2.9
         version: 19.2.9(react@19.2.9)
+      sax:
+        specifier: 1.6.1
+        version: 1.6.1
       server-only:
         specifier: ^0.0.1
         version: 0.0.1

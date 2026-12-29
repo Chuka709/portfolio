@@ -39,3 +39,57 @@ export async function getCategoryId(payload: Payload): Promise<number> {
   })
   return doc.id
 }
+
+/** Тухайн хэмжээтэй нэг өнгийн JPEG (жижиг, хурдан). */
+export async function imageFile(name: string, width: number, height: number) {
+  const { default: sharp } = await import('sharp')
+  const data = await sharp({ create: { width, height, channels: 3, background: '#2348E8' } })
+    .jpeg({ quality: 50 })
+    .toBuffer()
+  return { data, mimetype: 'image/jpeg', name, size: data.length }
+}
+
+export async function createImage(
+  payload: Payload,
+  alt: string,
+  width: number,
+  height: number,
+): Promise<number> {
+  const doc = await payload.create({
+    collection: 'media',
+    data: { alt },
+    file: await imageFile(`${alt}.jpg`, width, height),
+    overrideAccess: true,
+  })
+  return doc.id
+}
+
+/** Нэгдсэн загварын 14 зүйл бүгд бөглөгдсөн төсөл (зургийг дуудагч өгнө). */
+export function completeProject(
+  category: number,
+  cover: number,
+  screens: number[],
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    title: 'Nomada',
+    slug: 'nomada',
+    _status: 'published' as const,
+    category,
+    status: 'in-development' as const,
+    summary: 'GPS хяналтын платформ',
+    periodStart: '2026-01-01T00:00:00.000Z',
+    role: 'Бүрэн стек',
+    stack: [{ label: 'Next.js' }],
+    cover,
+    desktopScreens: screens,
+    problem: 'Асуудал',
+    solution: 'Шийдэл',
+    features: [
+      { title: 'A', text: 'a' },
+      { title: 'B', text: 'b' },
+      { title: 'C', text: 'c' },
+    ],
+    ...overrides,
+  }
+}

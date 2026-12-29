@@ -7,6 +7,8 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'
+// Сайтын токен эхэлж, дараа нь админы зураглал (custom.scss) — өнгө нэг эх сурвалжтай.
+import '@/styles/tokens.css'
 import './custom.scss'
 
 type Args = {

@@ -1,32 +1,21 @@
 import type { Payload } from 'payload'
-import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { User } from '@/payload-types'
 
-import { createUser, getCategoryId, getTestPayload, PASSWORD, resetDb } from './helpers'
+import {
+  completeProject,
+  createImage,
+  createUser,
+  getCategoryId,
+  getTestPayload,
+  PASSWORD,
+  resetDb,
+} from './helpers'
 
 let payload: Payload
 let admin: User
 let editor: User
-
-async function pngFile(name: string) {
-  const data = await sharp({
-    create: { width: 64, height: 40, channels: 3, background: '#2348E8' },
-  })
-    .png()
-    .toBuffer()
-  return { data, mimetype: 'image/png', name, size: data.length }
-}
-
-async function media(alt: string) {
-  return payload.create({
-    collection: 'media',
-    data: { alt },
-    file: await pngFile(`${alt}.png`),
-    overrideAccess: true,
-  })
-}
 
 describe('Эрх ба аюулгүй байдал', () => {
   beforeAll(async () => {
@@ -42,8 +31,10 @@ describe('Эрх ба аюулгүй байдал', () => {
 
   it('нэвтрээгүй хүн ноорог төслийг харахгүй, нийтлэгдсэнийг харна', async () => {
     const category = await getCategoryId(payload)
-    const cover = await media('cover')
-    const screens = await Promise.all([media('s1'), media('s2'), media('s3')])
+    const cover = await createImage(payload, 'cover', 1600, 1000)
+    const screens = await Promise.all(
+      ['s1', 's2', 's3'].map((alt) => createImage(payload, alt, 2880, 1800)),
+    )
 
     const draft = await payload.create({
       collection: 'projects',
@@ -53,26 +44,7 @@ describe('Эрх ба аюулгүй байдал', () => {
     })
     const published = await payload.create({
       collection: 'projects',
-      data: {
-        title: 'Nomada',
-        slug: 'nomada',
-        _status: 'published',
-        category,
-        status: 'in-development',
-        summary: 'GPS хяналтын платформ',
-        periodStart: '2026-01-01T00:00:00.000Z',
-        role: 'Бүрэн стек',
-        stack: [{ label: 'Next.js' }],
-        cover: cover.id,
-        desktopScreens: screens.map((s) => s.id),
-        problem: 'Асуудал',
-        solution: 'Шийдэл',
-        features: [
-          { title: 'A', text: 'a' },
-          { title: 'B', text: 'b' },
-          { title: 'C', text: 'c' },
-        ],
-      },
+      data: completeProject(category, cover, screens),
       overrideAccess: true,
     })
 
