@@ -94,17 +94,6 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:3100 >/dev/null && break; sleep 1; done
           CHROME_PATH="$(command -v google-chrome)" pnpm lighthouse
 
-      - name: TEMP screenshots to log
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          for f in test-results/screens/light/{mobile,tablet,desktop}/{home,work,case,contact,notes,note,about,404,en-home}.jpg test-results/screens/dark/{mobile,desktop}/{home,case,work,contact}.jpg; do
-            [ -f "$f" ] || continue
-            echo "IMG-BEGIN $f"
-            base64 -w0 "$f"
-            echo
-            echo "IMG-END"
-          done
-
       - name: Дэлгэцийн зураг, Lighthouse-ийн тайлан
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
