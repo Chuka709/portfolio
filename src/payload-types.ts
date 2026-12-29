@@ -130,7 +130,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Одтой (*) талбарууд бүрэн бол нийтэлж болно. Ноорог хадгалахад заавал биш.
+ * Нэгдсэн загварын 14 зүйл (*) бүрэн, зураг бүр зөв хэмжээтэй бол нийтэлж болно. Ноорог хадгалахад заавал биш.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".

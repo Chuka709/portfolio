@@ -59,8 +59,8 @@ test('нүүр хуудасны эхний JS gzip-ээр хязгаараас �
     const body = await (await request.get(src)).body()
     total += gzipSync(body, { level: 9 }).length
   }
-  // React 19 + Next.js 16-ийн суурь ~137 KB. Төлөвлөгөөний 120 KB-ийн зорилтыг 2-р шатанд дахин үнэлнэ.
-  const LIMIT = 150 * 1024
+  // Зорилт 140 KB (2026.12.29-нд батлав): React 19 + Next.js 16-ийн суурь л ~134.5 KB.
+  const LIMIT = 140 * 1024
   console.log(`Нүүр хуудасны JS: ${(total / 1024).toFixed(1)} KB (gzip)`)
   expect(total).toBeLessThan(LIMIT)
 })
