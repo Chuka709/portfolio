@@ -1,0 +1,59 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.art {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+.summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.stack {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.arrow {
+  display: inline-block;
+  margin-left: var(--space-2);
+  vertical-align: -3px;
+  transition: transform 350ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .art img {
+    transform: scale(1.035);
+  }
+  .card:hover .arrow {
+    transform: translateX(6px);
+  }
+}
+.card:focus-visible {
+  outline-offset: 6px;
+  border-radius: var(--radius-card);
+}
+.card:focus-visible .art img {
+  transform: scale(1.035);
+}

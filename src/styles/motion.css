@@ -1,0 +1,142 @@
+/*
+ * Хөдөлгөөний суурь: зөвхөн CSS, нэмэлт JS-гүй.
+ * Дүрэм: зөвхөн transform, opacity хөдөлгөнө (CLS, INP-д нөлөөлөхгүй).
+ * «Хөдөлгөөн багасгах»: системийн prefers-reduced-motion ЭСВЭЛ html[data-motion=reduce]
+ * (footer-ийн сонголт, layout-ийн жижиг inline скрипт эхний зурагдалтаас өмнө тавина).
+ *
+ * Класс:
+ *   .rise     — гарч ирэх (opacity + доороос). LCP элементэд биш (opacity 0-ээс эхэлдэг).
+ *   .rise-t   — зөвхөн transform; hero гарчиг зэрэг LCP элементэд энийг.
+ *   .reveal   — scroll-оор харагдах үед гарч ирэх (animation-timeline: view()); дэмжихгүй
+ *               хөтөчид шууд харагдана.
+ *   .lift     — карт, товч дээр хулгана аваачихад өргөгдөх (зөвхөн hover бүхий төхөөрөмжид).
+ *   --d       — саатал, жишээ: style={{ '--d': '120ms' }}.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise-t {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.rise {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+  animation-delay: var(--d, 0s);
+}
+.rise-t {
+  animation: rise-t var(--dur-slow) var(--ease-out) both;
+  animation-delay: var(--d, 0s);
+}
+.drop {
+  animation: drop var(--dur-base) var(--ease-out) both;
+}
+
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+.lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lift-shadow);
+  }
+}
+.lift:active {
+  transform: scale(0.98);
+}
+
+/* Хуудас хооронд шилжих (олон хуудасны navigation) ба шүүлтүүрийн view transition. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: var(--dur-base) var(--ease-out) both fade-out;
+}
+::view-transition-new(root) {
+  animation: var(--dur-page) var(--ease-out) both fade-in-up;
+}
+::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-out);
+}
+html:active-view-transition-type(filter)::view-transition-old(root),
+html:active-view-transition-type(filter)::view-transition-new(root) {
+  animation: none;
+}
+html:active-view-transition-type(filter)::view-transition-group(*) {
+  animation-duration: 300ms;
+}
+
+/* — Хөдөлгөөн багасгах — */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduce']::view-transition-group(*),
+html[data-motion='reduce']::view-transition-old(*),
+html[data-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media print {
+  .rise,
+  .reveal {
+    animation: none !important;
+  }
+}

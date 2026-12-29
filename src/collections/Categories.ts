@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '@/access'
+import { contrastRatio } from '@/lib/contrast'
 import { slugField } from '@/fields/slug'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 
@@ -38,9 +39,23 @@ export const Categories: CollectionConfig = {
       name: 'textColor',
       label: 'Текстийн өнгө',
       type: 'text',
-      validate: (v: unknown) => (v ? validateHex(v) : true),
+      // Шошгоны текст (энэ өнгө, эс бөгөөс үндсэн өнгө) дэвсгэр дээрээ уншигдахуйц байх ёстой.
+      validate: (v: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
+        if (v) {
+          const hex = validateHex(v)
+          if (hex !== true) return hex
+        }
+        const text = (v || siblingData?.color) as unknown
+        const bg = siblingData?.background as unknown
+        if (validateHex(text) !== true || validateHex(bg) !== true) return true
+        const ratio = contrastRatio(text as string, bg as string)
+        return ratio >= 4.5
+          ? true
+          : `Текст дэвсгэртэйгээ ${ratio.toFixed(2)}:1 тодролтой (≥ 4.5:1 байх ёстой). Бараан текстийн өнгө оруулна уу.`
+      },
       admin: {
-        description: 'Үндсэн өнгө текстэнд бүдэг бол (жишээ нь шар) бараан хувилбарыг энд.',
+        description:
+          'Үндсэн өнгө дэвсгэр дээрээ бүдэг бол (4.5:1-ээс бага) бараан хувилбарыг энд оруулна.',
       },
     },
     {

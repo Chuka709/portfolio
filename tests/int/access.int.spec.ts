@@ -197,6 +197,28 @@ describe('Эрх ба аюулгүй байдал', () => {
     ).rejects.toThrow()
   })
 
+  it('ангиллын текст дэвсгэр дээрээ 4.5:1-ээс бага тодролтой бол татгалзана', async () => {
+    await expect(
+      payload.create({
+        collection: 'categories',
+        data: { name: 'Бүдэг', slug: 'low-contrast', color: '#D9412B', background: '#F8E1DC' },
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
+    const ok = await payload.create({
+      collection: 'categories',
+      data: {
+        name: 'Тод',
+        slug: 'good-contrast',
+        color: '#D9412B',
+        background: '#F8E1DC',
+        textColor: '#A82E1B',
+      },
+      overrideAccess: true,
+    })
+    await payload.delete({ collection: 'categories', id: ok.id, overrideAccess: true })
+  })
+
   it('зургаас бусад файлыг (HTML) хүлээж авахгүй', async () => {
     const data = Buffer.from('<script>alert(1)</script>')
     await expect(

@@ -20,6 +20,7 @@ const categories = [
     name: { mn: 'Газрын зураг', en: 'Maps' },
     color: '#1F7A4D',
     background: '#DDEDE3',
+    textColor: '#1C7046',
     order: 2,
   },
   {
@@ -27,6 +28,7 @@ const categories = [
     name: { mn: 'Тоглоом', en: 'Games' },
     color: '#D9412B',
     background: '#F8E1DC',
+    textColor: '#A82E1B',
     order: 3,
   },
   {

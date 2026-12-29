@@ -8,7 +8,7 @@
 | Supabase       | Бүх public хүснэгтэд RLS, anon/authenticated эрхгүй, ирээдүйн хүснэгтэд ч эрх олгохгүй; Data API-г унтраах заавар                                                | `tests/int/database` |
 | API            | GraphQL унтраалттай; maxDepth 3; CSRF, CORS зөвхөн өөрийн домэйн; API хариунд `default-src 'none'; sandbox`                                                      | e2e                  |
 | Файл           | Зөвхөн JPEG/PNG/WebP/AVIF, MP4/WebM; 8 MB; SVG одоохондоо хаалттай (цэвэрлэгчтэй 3-р шатанд)                                                                     | int                  |
-| Холбоос        | Зөвхөн `https://` (ноорогт ч шалгана)                                                                                                                            | int                  |
+| Холбоос        | Зөвхөн `https://` (ноорогт ч шалгана); render хийхдээ ч `safeHref`, өнгийг `safeHex` (inline style-д CSS injection-гүй)                                          | int, unit, e2e       |
 | HTTP толгой    | CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, COOP; `X-Powered-By` хассан                                                            | e2e                  |
 | CSP            | Нийтийн хуудас static: `script-src 'self' 'unsafe-inline'` + JS-д SRI; админд хүсэлт бүрт nonce + `strict-dynamic`                                               | e2e                  |
 | Нууц түлхүүр   | Зөвхөн env-д; `.env*` git-д орохгүй; prod-д PAYLOAD_SECRET ≥32 тэмдэгт, S3 заавал; CI-д gitleaks                                                                 | CI                   |
