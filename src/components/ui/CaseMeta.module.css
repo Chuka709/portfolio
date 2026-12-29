@@ -31,6 +31,6 @@
   font-size: var(--text-body);
 }
 .value a {
-  color: var(--cat-system);
+  color: var(--cat-system-text);
   text-underline-offset: 3px;
 }

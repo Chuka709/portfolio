@@ -8,6 +8,7 @@ import { CopyEmail } from './CopyEmail'
 import styles from './Footer.module.css'
 import { MotionToggle } from './MotionToggle'
 import { NAV_ITEMS } from './nav'
+import { ThemeSelect } from './ThemeSelect'
 
 type Props = {
   name?: string
@@ -77,6 +78,7 @@ export function Footer({
           </div>
           <div className={styles.col}>
             <h3 className={styles.colTitle}>ТОХИРГОО</h3>
+            <ThemeSelect />
             <MotionToggle />
           </div>
         </div>

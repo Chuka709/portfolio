@@ -81,7 +81,7 @@
 .dark {
   padding: var(--space-6);
   border-radius: var(--radius-card);
-  background: var(--ink);
+  background: var(--band);
 }
 .motionDemo {
   display: grid;

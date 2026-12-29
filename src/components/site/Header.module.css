@@ -195,3 +195,38 @@
     display: none !important;
   }
 }
+
+/* Өнгөний горимын товч: дүрсийг CSS сонгоно (JS ачаалагдахаас өмнө ч зөв). */
+.themeButton {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .themeButton:hover {
+    border-color: var(--ink);
+  }
+}
+.iconSun {
+  display: none;
+}
+:root[data-theme='dark'] .iconSun {
+  display: block;
+}
+:root[data-theme='dark'] .iconMoon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .iconSun {
+    display: block;
+  }
+  :root:not([data-theme='light']) .iconMoon {
+    display: none;
+  }
+}

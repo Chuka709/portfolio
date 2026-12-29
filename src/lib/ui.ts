@@ -4,6 +4,8 @@
  */
 import type { CSSProperties } from 'react'
 
+import { darkCategory } from './contrast'
+
 const HEX_RE = /^#[0-9a-f]{6}$/i
 
 /** Зөвхөн #RRGGBB өнгө зөвшөөрнө, бусад үед undefined. */
@@ -17,15 +19,21 @@ export type CategoryColors = {
   textColor?: string | null
 }
 
-/** Ангиллын өнгийг CSS хувьсагчаар (--cat, --cat-bg, --cat-text); буруу утгыг алгасна. */
+/**
+ * Ангиллын өнгийг CSS хувьсагчаар (--cat, --cat-bg, --cat-text), цайвар/бараан хоёр горимд:
+ * CMS-ийн өнгө цайвар горимд, бараан хувилбарыг darkCategory() тодролыг хангаж гаргана.
+ * Буруу утгыг алгасна (токены анхдагч өнгө үлдэнэ).
+ */
 export function categoryStyle(c: CategoryColors | null | undefined): CSSProperties {
   const style: Record<string, string> = {}
   const color = safeHex(c?.color)
+  if (!color) return style as CSSProperties
   const bg = safeHex(c?.background)
   const text = safeHex(c?.textColor) ?? color
-  if (color) style['--cat'] = color
-  if (bg) style['--cat-bg'] = bg
-  if (text) style['--cat-text'] = text
+  const dark = darkCategory(color)
+  style['--cat'] = `light-dark(${color}, ${dark.color})`
+  style['--cat-text'] = `light-dark(${text}, ${dark.text})`
+  if (bg) style['--cat-bg'] = `light-dark(${bg}, ${dark.background})`
   return style as CSSProperties
 }
 

@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { contrastRatio } from '@/lib/contrast'
+import { contrastRatio, DARK, darkCategory } from '@/lib/contrast'
 
 const root = path.resolve(__dirname, '../..')
 const tokensCss = readFileSync(path.join(root, 'src/styles/tokens.css'), 'utf8')
@@ -17,16 +17,20 @@ function rootTokens(): Record<string, string> {
 }
 const tokens = rootTokens()
 
-function hex(name: string): string {
+type Mode = 'light' | 'dark'
+
+/** Токены утга (light-dark(a, b)-ийг горимоор задалж, var(--x)-ийг дагана). */
+function hex(name: string, mode: Mode): string {
   let v = tokens[name]
-  // var(--x) лавлагааг задлана
   for (let i = 0; i < 5 && v?.startsWith('var('); i++) v = tokens[v.slice(4, -1).trim()]
+  const ld = v && /^light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)$/i.exec(v)
+  if (ld) v = mode === 'light' ? ld[1] : ld[2]
   if (!v || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`${name} hex биш: ${v}`)
   return v
 }
 
-function contrast(a: string, b: string): number {
-  return contrastRatio(hex(a), hex(b))
+function contrast(a: string, b: string, mode: Mode): number {
+  return contrastRatio(hex(a, mode), hex(b, mode))
 }
 
 describe('дизайн токенуудын тодрол (WCAG 2.2 AA)', () => {
@@ -39,15 +43,19 @@ describe('дизайн токенуудын тодрол (WCAG 2.2 AA)', () => {
     ['--muted', '--surface', 4.5],
     ['--muted', '--card', 4.5],
     ['--on-ink', '--ink', 4.5],
-    ['--on-ink-muted', '--ink', 4.5],
+    ['--on-band', '--band', 4.5],
+    ['--on-band-muted', '--band', 4.5],
     ['--danger', '--bg', 4.5],
     ['--danger', '--card', 4.5],
-    ['--cat-system', '--cat-system-bg', 4.5],
+    ['--cat-system-text', '--cat-system-bg', 4.5],
+    ['--cat-system-text', '--bg', 4.5], // холбоосын өнгө
     ['--cat-map-text', '--cat-map-bg', 4.5],
+    ['--cat-map-text', '--bg', 4.5],
+    ['--cat-game-text', '--bg', 4.5],
     ['--cat-game-text', '--cat-game-bg', 4.5],
     ['--cat-content-text', '--cat-content-bg', 4.5],
     ['--cat-content-text', '--bg', 4.5],
-    ['--cat-system', '--bg', 4.5], // холбоосын өнгө
+    ['--cat-system', '--bg', 3],
     // Текст биш элемент (хүрээ, фокус, цэг): ≥ 3:1
     ['--line-strong', '--bg', 3],
     ['--focus', '--bg', 3],
@@ -55,9 +63,13 @@ describe('дизайн токенуудын тодрол (WCAG 2.2 AA)', () => {
     ['--cat-game', '--bg', 3],
     ['--cat-content', '--bg', 2.5], // зөвхөн цэг; нэр нь заавал хажууд бичигдэнэ
   ]
-  it.each(pairs)('%s / %s ≥ %s', (fg, bg, min) => {
-    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(min)
-  })
+  const modes: Mode[] = ['light', 'dark']
+  it.each(modes.flatMap((m) => pairs.map(([fg, bg, min]) => [m, fg, bg, min] as const)))(
+    '%s: %s / %s ≥ %s',
+    (mode, fg, bg, min) => {
+      expect(contrast(fg, bg, mode)).toBeGreaterThanOrEqual(min)
+    },
+  )
 })
 
 function walk(dir: string): string[] {
@@ -87,5 +99,43 @@ describe('бүрэлдэхүүн хэсгүүд зөвхөн токен хэрэ
     expect(durs.length).toBeGreaterThan(2)
     const reduced = /:root\[data-motion='reduce'\]\s*{([\s\S]*?)}/.exec(tokensCss)?.[1] ?? ''
     for (const d of durs) expect(reduced).toContain(`${d}: 0ms`)
+  })
+})
+
+describe('бараан горим', () => {
+  it('анхдагч нь төхөөрөмжийн тохиргоо, сонголтоор дарна', () => {
+    expect(tokens['color-scheme'] ?? /color-scheme:\s*light dark/.exec(tokensCss)?.[0]).toBeTruthy()
+    expect(tokensCss).toMatch(/:root\[data-theme='light'\]\s*{\s*color-scheme: light;/)
+    expect(tokensCss).toMatch(/:root\[data-theme='dark'\]\s*{\s*color-scheme: dark;/)
+  })
+
+  it('contrast.ts-ийн бараан дэвсгэр токентой ижил', () => {
+    expect(hex('--bg', 'dark').toLowerCase()).toBe(DARK.bg)
+    expect(hex('--card', 'dark').toLowerCase()).toBe(DARK.card)
+  })
+
+  // Админ ямар ч өнгө оруулсан бараан горимд уншигдана.
+  it.each(['#2348E8', '#1F7A4D', '#D9412B', '#B7791F', '#000000', '#5B2C83', '#0E6E8C', '#FFEE00'])(
+    'CMS-ийн %s ангилал бараан горимд тодролтой',
+    (color) => {
+      const d = darkCategory(color)
+      expect(contrastRatio(d.text, d.background)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(d.text, DARK.bg)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(d.text, DARK.card)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(d.color, DARK.bg)).toBeGreaterThanOrEqual(3)
+    },
+  )
+
+  it('анхдагч ангиллын бараан токен darkCategory()-тай таарна', () => {
+    for (const [slug, base] of [
+      ['system', '#2348e8'],
+      ['map', '#1f7a4d'],
+      ['game', '#d9412b'],
+      ['content', '#b7791f'],
+    ] as const) {
+      const d = darkCategory(base)
+      expect(hex(`--cat-${slug}-text`, 'dark')).toBe(d.text)
+      expect(hex(`--cat-${slug}-bg`, 'dark')).toBe(d.background)
+    }
   })
 })

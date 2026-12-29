@@ -29,6 +29,8 @@ test('дизайн системийн хуудас static, индекслэгд�
     'aria-label="Ангиллаар шүүх"', // шүүлтүүр
     'aria-controls="site-menu"', // утасны цэс
     'Хөдөлгөөнийг багасгах', // footer-ийн сонголт
+    'Өнгөний горим', // footer: Систем / Цайвар / Бараан
+    'Бараан горим руу шилжих', // header-ийн товч
     'aria-invalid="true"', // маягтын алдаа
     'aria-describedby="field-email-error"',
     '<dl', // кейсийн мета
@@ -58,10 +60,17 @@ test('гадны домэйноос нөөц татахгүй (фонт, скр�
   expect(external).toEqual([])
 })
 
-test('«хөдөлгөөн багасгах» сонголт эхний зурагдалтаас өмнө сэргээгдэнэ', async ({ request }) => {
+test('өнгөний горим ба «хөдөлгөөн багасгах» эхний зурагдалтаас өмнө сэргээгдэнэ', async ({
+  request,
+}) => {
   const html = await (await request.get('/')).text()
   const head = html.slice(0, html.indexOf('</head>'))
-  expect(head).toContain("localStorage.getItem('motion')")
+  expect(head).toContain("getItem('theme')")
+  expect(head).toContain("getItem('motion')")
+  // Анхдагч нь төхөөрөмжийн тохиргоо: сервер горимыг HTML-д хатуу бичихгүй.
+  expect(html).not.toMatch(/<html[^>]+data-theme=/)
+  expect(head).toContain('name="color-scheme" content="light dark"')
+  expect(head).toMatch(/name="theme-color"[^>]+media="\(prefers-color-scheme: dark\)"/)
 })
 
 test('CSS ба бүрэлдэхүүн хэсгийн JS-ийн хэмжээ хязгаар дотор', async ({ request }) => {

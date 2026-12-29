@@ -42,7 +42,9 @@ describe('өнгө, CSS identifier', () => {
       background: 'url(https://evil.example/x.png)',
       textColor: null,
     }) as Record<string, string>
-    expect(style).toEqual({ '--cat': '#2348E8', '--cat-text': '#2348E8' })
+    expect(Object.keys(style).sort()).toEqual(['--cat', '--cat-text'])
+    expect(style['--cat']).toMatch(/^light-dark\(#2348E8, #[0-9a-f]{6}\)$/)
+    expect(JSON.stringify(style)).not.toContain('url(')
   })
 
   it('view-transition нэр аюулгүй', () => {
