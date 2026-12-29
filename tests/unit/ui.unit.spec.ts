@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { ImageSlot } from '@/components/ui/ImageSlot'
-import { categoryStyle, cssIdent, safeHex, safeHref } from '@/lib/ui'
+import { categoryStyle, cssIdent, mediaSrc, safeHex, safeHref } from '@/lib/ui'
 
 describe('safeHref: CMS-ийн холбоосыг шалгана', () => {
   it.each([
@@ -89,5 +89,34 @@ describe('ImageSlot', () => {
     )
     expect(html).toContain('aspect-ratio:4 / 3')
     expect(html).not.toContain('<img')
+  })
+})
+
+describe('mediaSrc: Payload-ийн бүтэн media хаягийг next/image-ийн дотоод зам болгоно', () => {
+  it('serverURL-тэй хаягийг зам болгоно', () => {
+    expect(mediaSrc('http://localhost:3100/api/media/file/a%20b-1200x900.avif')).toBe(
+      '/api/media/file/a%20b-1200x900.avif',
+    )
+    expect(mediaSrc('https://chuka.mn/api/media/file/x.png?2026')).toBe(
+      '/api/media/file/x.png?2026',
+    )
+  })
+  it('бусад хаягийг өөрчлөхгүй', () => {
+    expect(mediaSrc('/api/media/file/x.png')).toBe('/api/media/file/x.png')
+    expect(mediaSrc('https://cdn.example.com/img/x.png')).toBe('https://cdn.example.com/img/x.png')
+    expect(mediaSrc('https://evil.example/api/media/files/x.png')).toBe(
+      'https://evil.example/api/media/files/x.png',
+    )
+  })
+  it('ImageSlot дотоод замаар оновчлогч руу хандана', () => {
+    const html = renderToStaticMarkup(
+      createElement(ImageSlot, {
+        src: 'http://localhost:3100/api/media/file/n.avif',
+        alt: 'n',
+        sizes: '100vw',
+      }),
+    )
+    expect(html).toContain('/_next/image?url=%2Fapi%2Fmedia%2Ffile%2Fn.avif')
+    expect(html).not.toContain('url=http')
   })
 })

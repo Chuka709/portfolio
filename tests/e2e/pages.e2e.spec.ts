@@ -106,3 +106,13 @@ for (const path of ['/work/secret-draft', '/draft-page', '/no-such-page', '/a/b'
     expect(html).not.toContain('Ноорог хуудас')
   })
 }
+
+test('зургийн оновчлогч төслийн зургийг өгнө (400 биш)', async ({ request }) => {
+  const html = await (await request.get('/work')).text()
+  const src = html.match(/src="(\/_next\/image\?[^"]+)"/)?.[1]?.replaceAll('&amp;', '&')
+  expect(src, 'карт зурагтай').toBeTruthy()
+  expect(src).toContain('url=%2Fapi%2Fmedia%2Ffile%2F')
+  const res = await request.get(src!)
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toMatch(/^image\//)
+})
