@@ -1,0 +1,76 @@
+name: Сайтын хяналт
+
+# Бодит сайтыг (Repository variable SITE_URL, жишээ нь https://example.mn) шалгана:
+#  - 15 минут тутам: /healthz (сервер + DB), нүүр хуудас, TLS гэрчилгээний хугацаа
+#  - долоо хоног бүр: Mozilla Observatory-ийн үнэлгээ, OWASP ZAP baseline (идэвхгүй)
+# SITE_URL тохируулаагүй бол юу ч ажиллахгүй. Амжилтгүй бол GitHub имэйлээр мэдэгдэнэ.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+    - cron: '30 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: Ажиллагаа (uptime)
+    if: ${{ vars.SITE_URL != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: /healthz ба нүүр хуудас (3 оролдлого)
+        run: |
+          set -u
+          ok=0
+          for i in 1 2 3; do
+            h=$(curl -sS -o /tmp/h.json -w '%{http_code}' --max-time 20 "$SITE_URL/healthz" || true)
+            p=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/" || true)
+            echo "Оролдлого $i: /healthz=$h, /=$p"
+            if [ "$h" = 200 ] && grep -q '"ok"' /tmp/h.json && [ "$p" = 200 ]; then ok=1; break; fi
+            sleep 20
+          done
+          [ "$ok" = 1 ] || { echo "::error::Сайт хариулахгүй байна ($SITE_URL)"; exit 1; }
+
+      - name: TLS гэрчилгээ 14-өөс дээш хоног хүчинтэй
+        run: |
+          host=$(printf '%s' "$SITE_URL" | sed -E 's#^https://([^/:]+).*#\1#')
+          end=$(echo | openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+          echo "Гэрчилгээ $days хоногийн дараа дуусна"
+          [ "$days" -ge 14 ] || { echo "::error::TLS гэрчилгээ $days хоногийн дараа дуусна"; exit 1; }
+
+  weekly:
+    name: Observatory ба ZAP (бодит сайт)
+    if: ${{ vars.SITE_URL != '' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '30 19 * * 0') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      MIN_GRADE: ${{ vars.OBSERVATORY_MIN_GRADE || 'A' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Mozilla Observatory
+        run: |
+          host=$(printf '%s' "$SITE_URL" | sed -E 's#^https://([^/:]+).*#\1#')
+          curl -sS --fail -X POST "https://observatory-api.mdn.mozilla.net/api/v2/scan?host=$host" -o /tmp/obs.json
+          jq '{grade, score, tests_passed, tests_failed}' /tmp/obs.json
+          grade=$(jq -r .grade /tmp/obs.json)
+          order='F D- D D+ C- C C+ B- B B+ A- A A+'
+          rank() { echo "$order" | tr ' ' '\n' | grep -nx -- "$1" | cut -d: -f1; }
+          [ -n "$(rank "$grade")" ] && [ "$(rank "$grade")" -ge "$(rank "$MIN_GRADE")" ] ||
+            { echo "::error::Observatory $grade < $MIN_GRADE"; exit 1; }
+
+      - name: OWASP ZAP baseline
+        if: ${{ !cancelled() }}
+        run: scripts/zap-baseline.sh "$SITE_URL"
