@@ -21,6 +21,7 @@
 | Нийтийн хуудас   | Зөвхөн нийтлэгдсэн (`overrideAccess: false`); ноорог 404; slug regex-ээр шалгаж DB-д хандахгүй 404; цэс, кейсийн холбоос `safeHref`; JSON-LD `<` escape (docs/pages.md)                                                   | e2e, unit            |
 | Холбоо барих     | Server action (Origin шалгалт), серверийн шалгалт, honeypot, IP тутам цагт 3 / сайтад 30 (DB), IP-г HMAC hash-аар л; Inquiries нийтийн API-д хаалттай                                                                     | unit, int, e2e       |
 | Хурд             | Нүүр static + ISR, tag-аар шинэчлэлт; next/font өөрийн домэйноос; зураг AVIF/WebP хэмжээгээр; нүүрний JS ≤140 KB хязгаар CI-д                                                                                             | e2e                  |
+| Нөөц             | Долоо хоног бүр `pg_dump` (+ медиа), хоосон DB-д сэргээж мөрийн тоо, RLS-ийг тулгана; age-ээр шифрлэж 90 хоног (docs/backup.md)                                                                                           | CI, `backup.yml`     |
 
 ## Мэдэгдэж буй үлдэгдэл
 
