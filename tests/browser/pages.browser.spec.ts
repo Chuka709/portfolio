@@ -221,8 +221,8 @@ test.describe('хөдөлгөөн (5-р шат)', () => {
     const mark = page.locator('h1 em[data-hl]').first()
     await expect(mark).toBeVisible()
     await page.waitForTimeout(1600)
-    const transform = await mark.evaluate((el) => getComputedStyle(el, '::after').transform)
-    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform)
+    const size = await mark.evaluate((el) => getComputedStyle(el).backgroundSize)
+    expect(size.startsWith('100%')).toBe(true)
   })
 
   test('хөдөлгөөнт анимэшнүүд хязгаартай: 5 секундын дараа юу ч хөдлөхгүй', async ({ page }) => {
