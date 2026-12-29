@@ -55,8 +55,9 @@ for (const preset of PRESETS) {
       tbt: a['total-blocking-time']?.displayValue,
     }
     const bad = Object.entries(MIN).filter(([k, min]) => row[k] < min)
-    if (bad.length) {
-      failed = true
+    if (bad.length) failed = true
+    // 100-аас доош бол аль шалгалт оноо хассаныг тэмдэглэнэ (засах зорилгоор).
+    if (Object.keys(MIN).some((k) => row[k] < 100)) {
       const failing = Object.values(a)
         .filter((x) => x.score !== null && x.score < 0.9 && x.scoreDisplayMode !== 'informative')
         .map((x) => `${x.id} (${x.displayValue ?? x.score})`)
