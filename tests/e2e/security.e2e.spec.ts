@@ -104,3 +104,12 @@ test('товлосон нийтлэлийн cron зөвхөн нууцтай д�
   })
   expect(ok.status()).toBe(200)
 })
+
+test('сайтын тэмдэг (favicon) байна: хөтчийн консолд 404 гарахгүй', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  const href = html.match(/<link rel="icon" href="([^"]+)"/)?.[1]
+  expect(href).toBeTruthy()
+  const res = await request.get(href!)
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('image/svg+xml')
+})

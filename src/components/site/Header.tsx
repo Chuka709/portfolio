@@ -47,7 +47,7 @@ export function Header({
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <a href={link('/')} className={styles.brand} aria-label={d.homeAria(name)}>
+        <a href={link('/')} className={styles.brand} aria-label={d.homeAria(name, role ?? d.role)}>
           <LogoMark />
           <span className={styles.brandText} aria-hidden="true">
             <span className={styles.brandName}>{name}</span>
