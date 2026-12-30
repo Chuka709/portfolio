@@ -113,3 +113,21 @@ test('сайтын тэмдэг (favicon) байна: хөтчийн консо�
   expect(res.status()).toBe(200)
   expect(res.headers()['content-type']).toContain('image/svg+xml')
 })
+
+test('query-ийн утгыг HTML-д буцааж бичихгүй (XSS-ийн эсрэг)', async ({ request }) => {
+  const probe = 'zq"x<svg>1'
+  for (const path of ['/work?cat=', '/en/work?cat=', '/contact?intent=', '/en/contact?intent=']) {
+    const html = await (await request.get(path + encodeURIComponent(probe))).text()
+    expect(html, path).not.toContain('zq"x')
+    expect(html, path).not.toContain('zq&quot;x')
+  }
+})
+
+test('нийтийн хуудас бусад сайтаас тусгаарлагдсан (COEP, CORP, COOP)', async ({ request }) => {
+  const h = (await request.get('/')).headers()
+  expect(h['cross-origin-embedder-policy']).toBe('require-corp')
+  expect(h['cross-origin-resource-policy']).toBe('same-origin')
+  expect(h['cross-origin-opener-policy']).toBe('same-origin')
+  const admin = (await request.get('/admin/login')).headers()
+  expect(admin['cross-origin-resource-policy']).toBe('same-origin')
+})

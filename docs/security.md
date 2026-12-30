@@ -14,7 +14,7 @@
 | Урьдчилан харах  | `/preview/*` зөвхөн нэвтэрсэн admin/editor, бусдад 404; `no-store`, noindex; Live Preview зөвхөн өөрийн домэйны мессеж                                                                                                    | e2e                  |
 | Брэнд өнгө       | `#RRGGBB`-ээс өөр утга `<head>`-ийн style-д орохгүй; тодрол 4.5:1 (фокус 3:1)-ээс доош бол хадгалахгүй                                                                                                                    | unit, int            |
 | Товлосон нийтлэл | `/api/payload-jobs/run` зөвхөн admin эсвэл `CRON_SECRET` (≥32, timingSafeEqual); ажил товлосон хүний эрхээр                                                                                                               | unit, int, e2e       |
-| HTTP толгой      | CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, COOP; `X-Powered-By` хассан                                                                                                                     | e2e                  |
+| HTTP толгой      | CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, COOP, CORP; нийтийн хуудсанд COEP; `X-Powered-By` хассан                                                                                        | e2e                  |
 | CSP              | Нийтийн хуудас static: `script-src 'self' 'unsafe-inline'` + JS-д SRI; админд хүсэлт бүрт nonce + `strict-dynamic`                                                                                                        | e2e                  |
 | Нууц түлхүүр     | Зөвхөн env-д; `.env*` git-д орохгүй; prod-д PAYLOAD_SECRET ≥32 тэмдэгт, S3 заавал; CI-д gitleaks                                                                                                                          | CI                   |
 | Сангууд          | Dependabot долоо хоног бүр; CI-д `pnpm audit --audit-level high`; happy-dom, dompurify-г override-оор засварласан хувилбарт                                                                                               | CI                   |
@@ -22,6 +22,7 @@
 | Холбоо барих     | Server action (Origin шалгалт), серверийн шалгалт, honeypot, IP тутам цагт 3 / сайтад 30 (DB), IP-г HMAC hash-аар л; Inquiries нийтийн API-д хаалттай                                                                     | unit, int, e2e       |
 | Хурд             | Нүүр static + ISR, tag-аар шинэчлэлт; next/font өөрийн домэйноос; зураг AVIF/WebP хэмжээгээр; нүүрний JS ≤140 KB хязгаар CI-д                                                                                             | e2e                  |
 | Нөөц             | Долоо хоног бүр `pg_dump` (+ медиа), хоосон DB-д сэргээж мөрийн тоо, RLS-ийг тулгана; age-ээр шифрлэж 90 хоног (docs/backup.md)                                                                                           | CI, `backup.yml`     |
+| OWASP ZAP        | PR бүрт prod build дээр baseline (идэвхгүй) шалгалт; WARN ч CI-г унагана; зөвшөөрсөн 5 дүрэм шалтгаантайгаа `.zap/rules.tsv`-д                                                                                            | CI                   |
 
 ## Мэдэгдэж буй үлдэгдэл
 
