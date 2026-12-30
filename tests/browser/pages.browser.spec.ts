@@ -315,15 +315,20 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
 test.describe('хуудас шилжих', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  /** Хуудасны төгсгөлд /work руу дотоод холбоос нэмж, түүнийг дарна (хулгана зогсолгүй). */
-  async function clickToWork(page: Page) {
-    await page.evaluate(() => {
+  /**
+   * Хуудасны төгсгөлд /work руу дотоод холбоос нэмж, түүнийг дарна. prerender=false үед Speculation
+   * Rules-ийг хасна: урьдчилан ачаалсан хуудас шууд нээгдэх тул удаан сүлжээг ингэж дуурайна.
+   */
+  async function clickToWork(page: Page, prerender = true) {
+    await page.evaluate((keep) => {
+      if (!keep)
+        document.querySelectorAll('script[type="speculationrules"]').forEach((s) => s.remove())
       const a = document.createElement('a')
       a.href = '/work'
       a.id = 'nav-test'
       a.textContent = 'Төслүүд'
       document.body.append(a)
-    })
+    }, prerender)
     await page.locator('#nav-test').click()
   }
 
@@ -337,6 +342,31 @@ test.describe('хуудас шилжих', () => {
     expect(ok).toBe(true)
   })
 
+  test('холбоос дээр хулгана зогсоход дараагийн хуудас урьдчилан ачаалагдана', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' })
+    await page.evaluate(() => {
+      const a = document.createElement('a')
+      a.href = '/work'
+      a.id = 'nav-test'
+      a.textContent = 'Төслүүд'
+      document.body.append(a)
+    })
+    await page.locator('#nav-test').hover()
+    await page.waitForTimeout(1500)
+    await page.locator('#nav-test').click()
+    await page.waitForURL('**/work')
+    // activationStart > 0: хуудас урьдчилан ачаалагдсанаас нээгдсэн (prerender).
+    const activation = await page.evaluate(
+      () =>
+        (
+          performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming & {
+            activationStart: number
+          }
+        ).activationStart,
+    )
+    expect(activation).toBeGreaterThan(0)
+  })
+
   test('удаан шилжилтэд логотой тэмдэг гарч, шинэ хуудсанд алга болно', async ({ page }) => {
     const errors = watchConsole(page)
     await page.goto('/', { waitUntil: 'load' })
@@ -346,7 +376,7 @@ test.describe('хуудас шилжих', () => {
       await new Promise((r) => setTimeout(r, 2000))
       await route.continue()
     })
-    await clickToWork(page)
+    await clickToWork(page, false)
     await expect(loader).toBeVisible({ timeout: 1500 })
     expect(
       await page.locator('.nav-loader-line').evaluate((el) => getComputedStyle(el).animationName),
@@ -378,7 +408,7 @@ test.describe('хуудас шилжих', () => {
       await new Promise((r) => setTimeout(r, 2000))
       await route.continue()
     })
-    await clickToWork(page)
+    await clickToWork(page, false)
     await expect(page.locator('.nav-loader')).toBeVisible({ timeout: 1500 })
     expect(
       await page.locator('.nav-loader-line').evaluate((el) => getComputedStyle(el).animationName),
