@@ -56,6 +56,14 @@ export function adminCsp(nonce: string): string {
   return csp.join('; ')
 }
 
+/**
+ * Нийтийн хуудас зөвхөн өөрийн домэйны файл ачаалдаг (CSP-тэй адил) тул бусдаас тусгаарлана
+ * (Spectre-ийн эсрэг). Админд Payload-ийн хэрэгслүүдийг эвдэхгүйн тулд тавихгүй.
+ */
+export const publicIsolationHeaders: { key: string; value: string }[] = [
+  { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
+]
+
 export const baseSecurityHeaders: { key: string; value: string }[] = [
   ...(isProd
     ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]
@@ -68,5 +76,7 @@ export const baseSecurityHeaders: { key: string; value: string }[] = [
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // Бусад сайт манай файлыг (зураг, скрипт) өөрийн хуудсанд оруулж чадахгүй.
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
 ]
