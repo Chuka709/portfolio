@@ -1,0 +1,81 @@
+name: Анхны агуулга
+
+# Нэг удаа гараар ажиллуулна (Actions → «Анхны агуулга» → Run workflow): 9 төсөл ба «Миний тухай»
+# хуудсыг prod DB-д НООРОГ болгон оруулна (scripts/content/). Юу ч нийтлэхгүй, устгахгүй; ижил slug
+# байвал алгасна, тиймээс давтан ажиллуулахад аюулгүй. Зураг нэмж нийтлэхийг админд хийнэ.
+# «seed» environment-ийн DATABASE_URI, DATABASE_CA_CERT хоёрыг л ашиглана (admin-ийн нууц үг хэрэггүй).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: 9 төсөл ба «Миний тухай» (ноорог)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: seed
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Тохиргоо бий эсэх
+        env:
+          DATABASE_URI: ${{ secrets.DATABASE_URI }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+        run: |
+          missing=''
+          [ -n "$DATABASE_URI" ] || missing="$missing DATABASE_URI"
+          [ -n "$DATABASE_CA_CERT" ] || missing="$missing DATABASE_CA_CERT"
+          if [ -n "$missing" ]; then
+            echo "::error::«seed» environment-д secret дутуу:$missing (docs/setup.md, 2-р хэсэг)."
+            exit 1
+          fi
+          case "$DATABASE_URI" in
+            *:6543/*) ;;
+            *) echo "::error::DATABASE_URI нь Supabase-ийн Transaction pooler (порт 6543) хаяг байх ёстой."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Сан суулгах үед нууц утга орчинд байхгүй (install script-д хүрэхгүй).
+      - run: pnpm install --frozen-lockfile
+
+      # Импортод PAYLOAD_SECRET-ийн утга хэрэглэгддэггүй тул энэ ажиллагаанд л зориулсан түр утга.
+      - name: Түр PAYLOAD_SECRET
+        run: |
+          s="$(openssl rand -hex 32)"
+          echo "::add-mask::$s"
+          echo "PAYLOAD_SECRET=$s" >>"$GITHUB_ENV"
+
+      - name: Ноорог оруулах
+        env:
+          NODE_ENV: production
+          REQUIRE_S3: 'false'
+          REQUIRE_CRON: 'false'
+          DB_POOL_MAX: '2'
+          DATABASE_URI: ${{ secrets.DATABASE_URI }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+        run: pnpm import:content
+
+      - name: Дараагийн алхам
+        run: |
+          {
+            echo '### Ноорог бэлэн'
+            echo ''
+            echo '- `/admin` → Төслүүд: төсөл бүрт нүүр зураг (1600×1000) ба 3 desktop дэлгэц (2880×1800) нэмээд «Нийтлэх».'
+            echo '- `/admin` → Хуудсууд → «Миний тухай»: шалгаад «Нийтлэх» (тэгтэл /about 404 өгнө).'
+          } >>"$GITHUB_STEP_SUMMARY"
