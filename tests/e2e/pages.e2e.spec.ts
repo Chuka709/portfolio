@@ -128,3 +128,18 @@ test('кейс: товч мөр бөглөөгүй бол жагсаалт га�
   expect(html).toContain('<h1')
   expect(html).not.toContain('aria-label="Товч"')
 })
+
+test('хуудас шилжих: Speculation Rules ба ачаалах тэмдэг HTML-д, static хэвээр', async ({
+  request,
+}) => {
+  for (const path of ['/', '/work', '/en', '/contact']) {
+    const res = await request.get(path)
+    expect(res.status()).toBe(200)
+    expect(res.headers()['cache-control']).toContain('s-maxage')
+    const html = await res.text()
+    expect(html.match(/<script type="speculationrules">/g)).toHaveLength(1)
+    expect(html).toContain('"eagerness":"moderate"')
+    expect(html).toContain('"/admin/*"')
+    expect(html).toMatch(/<div class="nav-loader" aria-hidden="true">/)
+  }
+})

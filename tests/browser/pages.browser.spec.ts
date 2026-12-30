@@ -311,3 +311,77 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
     expect(ms).toBeLessThanOrEqual(150)
   })
 })
+
+test.describe('хуудас шилжих', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  /** Хуудасны төгсгөлд /work руу дотоод холбоос нэмж, түүнийг дарна (хулгана зогсолгүй). */
+  async function clickToWork(page: Page) {
+    await page.evaluate(() => {
+      const a = document.createElement('a')
+      a.href = '/work'
+      a.id = 'nav-test'
+      a.textContent = 'Төслүүд'
+      document.body.append(a)
+    })
+    await page.locator('#nav-test').click()
+  }
+
+  test('Speculation Rules хөтөчид хүлээн авагдсан', async ({ page }) => {
+    await page.goto('/')
+    const ok = await page.evaluate(
+      () =>
+        HTMLScriptElement.supports?.('speculationrules') === true &&
+        document.querySelectorAll('script[type="speculationrules"]').length === 1,
+    )
+    expect(ok).toBe(true)
+  })
+
+  test('удаан шилжилтэд логотой тэмдэг гарч, шинэ хуудсанд алга болно', async ({ page }) => {
+    const errors = watchConsole(page)
+    await page.goto('/', { waitUntil: 'load' })
+    const loader = page.locator('.nav-loader')
+    await expect(loader).toBeHidden()
+    await page.route('**/work', async (route) => {
+      await new Promise((r) => setTimeout(r, 2000))
+      await route.continue()
+    })
+    await clickToWork(page)
+    await expect(loader).toBeVisible({ timeout: 1500 })
+    expect(
+      await page.locator('.nav-loader-line').evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe('loader-draw')
+    await page.waitForURL('**/work')
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('.nav-loader')).toBeHidden()
+    expect(errors).toEqual([])
+  })
+
+  test('хурдан шилжилтэд тэмдэг огт харагдахгүй (анивчихгүй)', async ({ page }) => {
+    await page.request.get('/work') // сервер халсан байг
+    await page.goto('/', { waitUntil: 'load' })
+    // Шилжилт эхэлсэн мөчөөс хуучин хуудас дээр тэмдэг гарсан эсэхийг тэмдэглэнэ.
+    await page.evaluate(() => {
+      new MutationObserver(() => {
+        if ('loading' in document.documentElement.dataset) sessionStorage.setItem('flash', '1')
+      }).observe(document.documentElement, { attributes: true })
+    })
+    await clickToWork(page)
+    await page.waitForURL('**/work')
+    expect(await page.evaluate(() => sessionStorage.getItem('flash'))).toBeNull()
+  })
+
+  test('«хөдөлгөөн багасгах» үед тэмдэг хөдөлгөөнгүй', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/', { waitUntil: 'load' })
+    await page.route('**/work', async (route) => {
+      await new Promise((r) => setTimeout(r, 2000))
+      await route.continue()
+    })
+    await clickToWork(page)
+    await expect(page.locator('.nav-loader')).toBeVisible({ timeout: 1500 })
+    expect(
+      await page.locator('.nav-loader-line').evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe('none')
+  })
+})

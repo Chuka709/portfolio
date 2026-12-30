@@ -106,6 +106,63 @@ html:active-view-transition-type(filter)::view-transition-group(*) {
   animation-duration: 300ms;
 }
 
+/*
+ * Хуудас ачаалах тэмдэг (RootHtml): дотоод холбоос дарснаас 300 мс-ийн дараа шинэ хуудас ирээгүй
+ * бол html[data-loading]. Хурдан шилжилтэд огт харагдахгүй (анивчихгүй). Харагдаагүй үед
+ * display: none тул CPU зарцуулахгүй. «Хөдөлгөөн багасгах» үед хөдөлгөөнгүй тэмдэг.
+ */
+@keyframes loader-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes loader-sun {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+}
+.nav-loader {
+  display: none;
+}
+html[data-loading] .nav-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  animation: fade-in-up var(--dur-base) var(--ease-out) both;
+}
+.nav-loader svg {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-card);
+  box-shadow: var(--lift-shadow);
+}
+.nav-loader-bg {
+  fill: var(--ink);
+}
+.nav-loader-line {
+  fill: none;
+  stroke: var(--on-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  animation: loader-draw var(--dur-loader) var(--ease-out) infinite;
+}
+.nav-loader-sun {
+  fill: var(--cat-game);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loader-sun var(--dur-loader) ease-in-out infinite;
+}
+
 /* — Хөдөлгөөн багасгах — */
 @media (prefers-reduced-motion: reduce) {
   *,

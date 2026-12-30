@@ -3,6 +3,7 @@ import React from 'react'
 
 import { t, type Locale } from '@/i18n'
 import { brandCss } from '@/lib/brand'
+import { NAV_LOADER_SCRIPT, SPECULATION_RULES } from '@/lib/navLoader'
 import { getBrand } from '@/lib/queries'
 
 import { manrope, playfair, playfairItalic } from './fonts'
@@ -82,6 +83,8 @@ export async function RootHtml({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: NAV_LOADER_SCRIPT }} />
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION_RULES }} />
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       </head>
       <body>
@@ -89,6 +92,17 @@ export async function RootHtml({
           {d.skip}
         </a>
         {children}
+        <div className="nav-loader" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <rect width="32" height="32" rx="9" className="nav-loader-bg" />
+            <path
+              d="M8 23.5v-7l4.3-6 3.7 5 3.7-5 4.3 6v7"
+              pathLength={100}
+              className="nav-loader-line"
+            />
+            <circle cx="24.6" cy="7.6" r="2.5" className="nav-loader-sun" />
+          </svg>
+        </div>
       </body>
     </html>
   )
