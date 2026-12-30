@@ -2,14 +2,19 @@
 
 import React, { useSyncExternalStore } from 'react'
 
-import styles from './Footer.module.css'
 import { getThemePref, setThemePref, subscribeTheme, type ThemePref } from './theme'
 
 type Labels = { legend: string; system: string; light: string; dark: string }
-const MN: Labels = { legend: 'Өнгөний горим', system: 'Систем', light: 'Цайвар', dark: 'Бараан' }
 
 /** Footer-ийн «Өнгөний горим»: Систем (анхдагч) / Цайвар / Бараан. */
-export function ThemeSelect({ labels = MN }: { labels?: Labels }) {
+export function ThemeSelect({
+  labels,
+  classNames,
+}: {
+  labels: Labels
+  /** Footer.module.css-ийн нэрийг серверээс (бүх нэр клиент JS-д орохгүй). */
+  classNames?: { group: string; option: string }
+}) {
   const pref = useSyncExternalStore(subscribeTheme, getThemePref, () => 'system' as const)
   const options: { value: ThemePref; label: string }[] = [
     { value: 'system', label: labels.system },
@@ -17,10 +22,10 @@ export function ThemeSelect({ labels = MN }: { labels?: Labels }) {
     { value: 'dark', label: labels.dark },
   ]
   return (
-    <fieldset className={styles.segment}>
+    <fieldset className={classNames?.group}>
       <legend className="sr-only">{labels.legend}</legend>
       {options.map((o) => (
-        <label key={o.value} className={styles.segmentOption}>
+        <label key={o.value} className={classNames?.option}>
           <input
             type="radio"
             name="theme"
