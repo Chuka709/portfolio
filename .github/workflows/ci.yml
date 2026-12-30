@@ -82,14 +82,23 @@ jobs:
           TARGET_DATABASE_URI: postgres://postgres:postgres@localhost:5432/restore_test
           PG_IMAGE: postgres:17.12-alpine
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq age >/dev/null
+          scripts/backup/install-age.sh "$RUNNER_TEMP/age-bin"
+          export PATH="$RUNNER_TEMP/age-bin:$PATH"
           psql -h localhost -U postgres -c 'CREATE DATABASE restore_test'
+          # Анхдагч post-quantum түлхүүр (age1pq1...), нөөцийн бүтэн замаар.
           age-keygen -o "$RUNNER_TEMP/test-key.txt" 2>/dev/null
+          AGE_RECIPIENT="$(age-keygen -y "$RUNNER_TEMP/test-key.txt")"
+          case "$AGE_RECIPIENT" in age1pq1*) ;; *) echo "pq түлхүүр үүссэнгүй: ${AGE_RECIPIENT:0:8}" >&2; exit 1 ;; esac
           scripts/backup/backup.sh "$RUNNER_TEMP/bk"
-          AGE_RECIPIENT="$(age-keygen -y "$RUNNER_TEMP/test-key.txt")" scripts/backup/encrypt.sh "$RUNNER_TEMP/bk"
+          AGE_RECIPIENT="$AGE_RECIPIENT" scripts/backup/encrypt.sh "$RUNNER_TEMP/bk"
           mkdir "$RUNNER_TEMP/rs"
           age -d -i "$RUNNER_TEMP/test-key.txt" "$RUNNER_TEMP/bk/backup.tar.age" | tar -C "$RUNNER_TEMP/rs" -xf -
           scripts/backup/restore-check.sh "$RUNNER_TEMP/rs"
+          # Хуучин X25519 түлхүүр (age1..., -pq=false) ч ажилласаар байгаа эсэх.
+          mkdir "$RUNNER_TEMP/x" && echo ok >"$RUNNER_TEMP/x/probe.txt"
+          age-keygen -pq=false -o "$RUNNER_TEMP/x25519-key.txt" 2>/dev/null
+          AGE_RECIPIENT="$(age-keygen -y "$RUNNER_TEMP/x25519-key.txt")" scripts/backup/encrypt.sh "$RUNNER_TEMP/x"
+          age -d -i "$RUNNER_TEMP/x25519-key.txt" "$RUNNER_TEMP/x/backup.tar.age" | tar -xOf - probe.txt | grep -qx ok
 
       - name: Build
         id: build

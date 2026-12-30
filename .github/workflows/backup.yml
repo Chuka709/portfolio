@@ -59,7 +59,7 @@ jobs:
         env:
           CA_CERT: ${{ secrets.BACKUP_DATABASE_CA_CERT }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq age >/dev/null
+          scripts/backup/install-age.sh
           if [ -n "$CA_CERT" ]; then
             printf '%s\n' "$CA_CERT" >"$RUNNER_TEMP/db-ca.crt"
             echo "PGSSLMODE=verify-full" >>"$GITHUB_ENV"

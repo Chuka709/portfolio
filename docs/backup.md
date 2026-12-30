@@ -21,6 +21,13 @@ Supabase-ийн үнэгүй багцын өөрийн нөөцөд найдах
 1. **Түлхүүр:** өөрийн компьютер дээр `age-keygen -o portfolio-backup.key`. Файлыг нууц үгийн
    менежерт (эсвэл офлайн USB-д) хадгалаад компьютероос устгана. Гарсан `Public key: age1...` мөрийг хуулна.
    Хувийн түлхүүрээ алдвал нөөцийг хэн ч тайлж чадахгүй.
+
+   **Түлхүүрийн төрөл:** шинэ age (жишээ нь Windows-д `winget install FiloSottile.age`-ээр суулгасан) анхдагчаар
+   post-quantum (ML-KEM-768 + X25519) түлхүүр үүсгэдэг: нийтийн түлхүүр нь `age1pq1...`-ээр эхэлж, нэлээд урт.
+   Хуучин `age1...` (X25519, `age-keygen -pq=false`) түлхүүр ч ажиллана. Workflow нь age-ийг
+   `scripts/backup/install-age.sh`-ээр тогтсон хувилбараар (v1.4.0) суулгадаг тул хоёуланг дэмжинэ;
+   Ubuntu-ийн apt-ийн хуучин age (1.1) `age1pq1`-ийг танихгүй. Тайлахдаа ч age 1.3+ хэрэгтэй.
+
 2. **GitHub → Settings → Environments → New environment** `backup`. «Deployment branches»-д зөвхөн `main`.
 3. Тэр environment-д:
    - Variable `BACKUP_AGE_RECIPIENT` = `age1...` (нийтийн түлхүүр)
@@ -35,7 +42,7 @@ Supabase-ийн үнэгүй багцын өөрийн нөөцөд найдах
 ## Сэргээх (ослын үед)
 
 ```bash
-# 1. Actions → «Нөөц» → сүүлийн амжилттай ажиллагаа → backup-N-ийг татаж задлах
+# 1. Actions → «Нөөц» → сүүлийн амжилттай ажиллагаа → backup-N-ийг татаж задлах (age 1.3+)
 age -d -i portfolio-backup.key backup.tar.age | tar -xf -      # db.dump, manifest.txt, media/
 # 2. Шинэ (хоосон) Supabase төслийн Session pooler хаяг руу
 TARGET_DATABASE_URI='postgres://...' scripts/backup/restore-check.sh .
