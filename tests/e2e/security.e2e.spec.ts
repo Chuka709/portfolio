@@ -36,6 +36,15 @@ test('GraphQL унтарсан, нэвтрээгүй хүн хэрэглэгчи
   expect((await request.get('/api/inquiries')).status()).toBe(403)
 })
 
+test('админ сайтын favicon-той, Payload-ийн дүрсгүй', async ({ request }) => {
+  // e2e DB-д хэрэглэгч байхгүй тул /admin/login нь «эхний хэрэглэгч» хуудас руу шилждэг;
+  // лого, тэмдгийг tests/unit/admin-brand.unit.spec.ts шалгана.
+  const html = await (await request.get('/admin/login')).text()
+  expect(html).toMatch(/<link[^>]+rel="icon"[^>]+href="\/icon\.svg"/)
+  expect(html).not.toContain('payload-favicon')
+  expect(html).not.toContain('gravatar.com')
+})
+
 test('хоосон сайтад гаднаас эхний admin бүртгүүлэх боломжгүй', async ({ request }) => {
   const res = await request.post('/api/users/first-register', {
     data: { email: 'attacker@example.com', password: 'attacker-password-123' },

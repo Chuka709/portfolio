@@ -39,6 +39,20 @@ jobs:
           done
           [ "$ok" = 1 ] || { echo "::error::Сайт хариулахгүй байна ($SITE_URL)"; exit 1; }
 
+      # Зөвхөн мэдээлэл (алдаа өгөхгүй): x-vercel-id-ийн сүүлийн бүс = функц ажилласан бүс.
+      # Функц ба Supabase өөр тивд бол админ, /healthz удаан (docs/setup.md, «Функцийн бүс»).
+      - name: Хариуны хурд ба функцийн бүс (мэдээлэл)
+        continue-on-error: true
+        run: |
+          for path in /healthz /admin/login; do
+            for i in 1 2 3; do
+              out=$(curl -sS -o /dev/null -D /tmp/hdr --max-time 20 \
+                -w '%{http_code} ttfb=%{time_starttransfer}s total=%{time_total}s' "$SITE_URL$path" || true)
+              id=$(grep -i '^x-vercel-id:' /tmp/hdr | tr -d '\r' | cut -d' ' -f2)
+              echo "$path #$i: $out x-vercel-id=$id"
+            done
+          done
+
       - name: TLS гэрчилгээ 14-өөс дээш хоног хүчинтэй
         run: |
           host=$(printf '%s' "$SITE_URL" | sed -E 's#^https://([^/:]+).*#\1#')
