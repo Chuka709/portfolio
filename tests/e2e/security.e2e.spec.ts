@@ -36,6 +36,14 @@ test('GraphQL унтарсан, нэвтрээгүй хүн хэрэглэгчи
   expect((await request.get('/api/inquiries')).status()).toBe(403)
 })
 
+test('админ сайтын лого, favicon-той; гадны зураг (Gravatar) ачаалахгүй', async ({ request }) => {
+  const html = await (await request.get('/admin/login')).text()
+  expect(html).toContain('pf-logo')
+  expect(html).toMatch(/<link[^>]+rel="icon"[^>]+href="\/icon\.svg"/)
+  expect(html).not.toContain('payload-favicon')
+  expect(html).not.toContain('gravatar.com')
+})
+
 test('хоосон сайтад гаднаас эхний admin бүртгүүлэх боломжгүй', async ({ request }) => {
   const res = await request.post('/api/users/first-register', {
     data: { email: 'attacker@example.com', password: 'attacker-password-123' },

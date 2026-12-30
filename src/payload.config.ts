@@ -45,7 +45,20 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: ' · Admin', robots: 'noindex, nofollow' },
+    // Gravatar-ын оронд энгийн дүрс: имэйлийн hash гадны сайтад очихгүй, CSP-д хаагдсан зураг гарахгүй.
+    avatar: 'default',
+    components: {
+      graphics: {
+        Icon: '/components/admin/BrandGraphics#AdminIcon',
+        Logo: '/components/admin/BrandGraphics#AdminLogo',
+      },
+    },
+    meta: {
+      titleSuffix: ' · Admin',
+      robots: 'noindex, nofollow',
+      // Сайтын favicon (src/app/icon.svg); Payload-ийн анхдагч дүрсний оронд.
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
+    },
   },
   collections: [Pages, Projects, Categories, Posts, Media, Inquiries, Users],
   globals: [SiteSettings, Brand, Navigation],
