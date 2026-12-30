@@ -49,6 +49,11 @@ test('/en/work/nomada: англи агуулга, canonical, hreflang', async ({
   expect(html).toContain(`<link rel="canonical" href="${BASE}/en/work/nomada"`)
   expect(html).toContain(`hrefLang="mn" href="${BASE}/work/nomada"`)
   expect(html).toContain('href="/en/contact?intent=project"')
+  // Кейсийн товч англиар; хоосон «My part» мөр гарахгүй, монгол утга орохгүй.
+  expect(html).toContain('aria-label="In short"')
+  expect(html).toMatch(/<strong>For:<\/strong> (<!-- -->)?Fleet operators/)
+  expect(html).not.toContain('My part:')
+  expect(html).not.toContain('Тээврийн компани')
 })
 
 test('/en/about: CMS хуудас англиар', async ({ request }) => {

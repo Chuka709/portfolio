@@ -93,6 +93,10 @@ const mn = {
   },
   case: {
     notFound: 'Төсөл олдсонгүй',
+    brief: 'Товч',
+    audience: 'Хэнд',
+    solved: 'Юу шийдсэн',
+    myPart: 'Миний хэсэг',
     role: 'Миний үүрэг',
     team: 'Баг',
     period: 'Хугацаа',
@@ -229,6 +233,10 @@ const en: Dict = {
   },
   case: {
     notFound: 'Project not found',
+    brief: 'In short',
+    audience: 'For',
+    solved: 'What it solves',
+    myPart: 'My part',
     role: 'My role',
     team: 'Team',
     period: 'Timeline',

@@ -96,6 +96,12 @@ export async function CaseView({ params, locale }: { params: Params; locale: Loc
     ...(links.length ? [{ label: c.links, links }] : []),
   ]
 
+  const brief = [
+    { label: c.audience, value: p.brief?.audience },
+    { label: c.solved, value: p.brief?.solved },
+    { label: c.myPart, value: p.brief?.myPart },
+  ].filter((b): b is { label: string; value: string } => !!b.value?.trim())
+
   const toc = [
     { id: 'problem', label: c.problem, show: !!p.problem },
     { id: 'solution', label: c.solution, show: !!p.solution },
@@ -161,6 +167,15 @@ export async function CaseView({ params, locale }: { params: Params; locale: Loc
         </div>
         <h1 className={`display ${styles.title} rise-t`}>{p.title}</h1>
         <p className={styles.summary}>{p.summary}</p>
+        {brief.length > 0 && (
+          <ul aria-label={c.brief} className={styles.brief}>
+            {brief.map((b) => (
+              <li key={b.label}>
+                <strong>{`${b.label}:`}</strong> {b.value}
+              </li>
+            ))}
+          </ul>
+        )}
         <CaseMeta items={meta} />
       </header>
 

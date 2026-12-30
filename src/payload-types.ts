@@ -306,6 +306,14 @@ export interface Project {
   video?: (number | null) | Media;
   architectureImage?: (number | null) | Media;
   categoryExtras?: (number | Media)[] | null;
+  /**
+   * Гарчгийн доорх гурван мөр. Бөглөсөн мөр л харагдана; бүгд хоосон бол жагсаалт гарахгүй.
+   */
+  brief?: {
+    audience?: string | null;
+    solved?: string | null;
+    myPart?: string | null;
+  };
   problem: string;
   solution: string;
   features: {
@@ -1161,6 +1169,13 @@ export interface ProjectsSelect<T extends boolean = true> {
   video?: T;
   architectureImage?: T;
   categoryExtras?: T;
+  brief?:
+    | T
+    | {
+        audience?: T;
+        solved?: T;
+        myPart?: T;
+      };
   problem?: T;
   solution?: T;
   features?:
