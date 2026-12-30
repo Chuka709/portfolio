@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 import { localePath, t, type Locale } from '@/i18n'
 import { safeHref } from '@/lib/ui'
 
@@ -67,7 +68,41 @@ export function Header({
         </nav>
 
         <div className={styles.actions}>
-          <ThemeToggle labels={{ toDark: d.toDark, toLight: d.toLight }} />
+          <ThemeToggle
+            labels={{ toDark: d.toDark, toLight: d.toLight }}
+            className={styles.themeButton}
+          >
+            <svg
+              className={styles.iconMoon}
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg
+              className={styles.iconSun}
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </ThemeToggle>
           {showLangSwitch && (
             <LangSwitch
               to={other}
@@ -82,7 +117,13 @@ export function Header({
               {button.label}
             </Button>
           )}
-          <MenuToggle label={d.mainNav} openLabel={d.menuOpen} closeLabel={d.menuClose}>
+          <MenuToggle
+            label={d.mainNav}
+            openLabel={d.menuOpen}
+            closeLabel={d.menuClose}
+            icons={{ open: <Icon name="menu" />, close: <Icon name="close" /> }}
+            classNames={{ button: styles.menuButton, panel: styles.panel }}
+          >
             {items.map((n, i) => (
               <NavLink key={n.href} href={link(n.href)} className={styles.panelLink}>
                 {n.label}

@@ -58,7 +58,13 @@ export function Footer({
             >
               {f.discuss}
             </Button>
-            {email && <CopyEmail email={email} labels={{ copy: f.copyEmail, copied: f.copied }} />}
+            {email && (
+              <CopyEmail
+                email={email}
+                labels={{ copy: f.copyEmail, copied: f.copied }}
+                className={styles.copy}
+              />
+            )}
           </div>
         </div>
 
@@ -103,8 +109,12 @@ export function Footer({
                 light: f.themeLight,
                 dark: f.themeDark,
               }}
+              classNames={{ group: styles.segment, option: styles.segmentOption }}
             />
-            <MotionToggle labels={{ label: f.motion, system: f.motionSystem }} />
+            <MotionToggle
+              labels={{ label: f.motion, system: f.motionSystem }}
+              className={styles.toggle}
+            />
           </div>
         </div>
 

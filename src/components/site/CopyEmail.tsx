@@ -2,15 +2,16 @@
 
 import React, { useState } from 'react'
 
-import styles from './Footer.module.css'
-
 /** Имэйл хаягийг хуулах товч. Clipboard хаалттай бол mailto руу шилжинэ. */
 export function CopyEmail({
   email,
-  labels = { copy: 'Имэйл хуулах', copied: 'Хуулсан' },
+  labels,
+  className,
 }: {
   email: string
-  labels?: { copy: string; copied: string }
+  /** Footer.module.css-ийн нэрийг серверээс (бүх нэр клиент JS-д орохгүй). */
+  className?: string
+  labels: { copy: string; copied: string }
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -25,7 +26,7 @@ export function CopyEmail({
   }
 
   return (
-    <button type="button" className={styles.copy} onClick={copy}>
+    <button type="button" className={className} onClick={copy}>
       <span aria-live="polite">{copied ? labels.copied : labels.copy}</span>
     </button>
   )

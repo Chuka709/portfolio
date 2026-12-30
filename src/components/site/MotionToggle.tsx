@@ -2,8 +2,6 @@
 
 import React, { useSyncExternalStore } from 'react'
 
-import styles from './Footer.module.css'
-
 const KEY = 'motion'
 const QUERY = '(prefers-reduced-motion: reduce)'
 const USER = 1
@@ -30,12 +28,12 @@ const getServerSnapshot = () => 0
  * Системийн prefers-reduced-motion асаалттай бол аль хэдийн багассан тул идэвхгүй.
  */
 export function MotionToggle({
-  labels = {
-    label: 'Хөдөлгөөнийг багасгах',
-    system: '(төхөөрөмжийн тохиргоогоор аль хэдийн асаалттай)',
-  },
+  labels,
+  className,
 }: {
-  labels?: { label: string; system: string }
+  labels: { label: string; system: string }
+  /** Footer.module.css-ийн нэрийг серверээс (бүх нэр клиент JS-д орохгүй). */
+  className?: string
 }) {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const system = (state & SYSTEM) !== 0
@@ -53,7 +51,7 @@ export function MotionToggle({
   }
 
   return (
-    <label className={styles.toggle}>
+    <label className={className}>
       <input
         type="checkbox"
         checked={reduced || system}

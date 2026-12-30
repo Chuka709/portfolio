@@ -2,24 +2,26 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
-import { Icon } from '@/components/ui/Icon'
-
-import styles from './Header.module.css'
-
 /**
- * Утас, tablet-ийн цэс. Цэсний агуулгыг сервер render хийнэ (children); энд зөвхөн
- * нээх/хаах төлөв. Escape эсвэл холбоос дарахад хаагдаж, фокус товч руу буцна.
+ * Утас, tablet-ийн цэс. Цэсний агуулга ба дүрсүүдийг сервер render хийнэ (children, icons);
+ * энд зөвхөн нээх/хаах төлөв. Escape эсвэл холбоос дарахад хаагдаж, фокус товч руу буцна.
  */
 export function MenuToggle({
   children,
-  label = 'Үндсэн цэс',
-  openLabel = 'Цэс нээх',
-  closeLabel = 'Цэс хаах',
+  label,
+  openLabel,
+  closeLabel,
+  icons,
+  classNames,
 }: {
   children: React.ReactNode
-  label?: string
-  openLabel?: string
-  closeLabel?: string
+  /** Серверт render хийсэн дүрс: Icon-ий бүх замыг клиент JS-д оруулахгүй. */
+  icons: { open: React.ReactNode; close: React.ReactNode }
+  /** Header.module.css-ийн бүх нэрийг клиент JS-д оруулахгүйн тулд серверээс. */
+  classNames: { button: string; panel: string }
+  label: string
+  openLabel: string
+  closeLabel: string
 }) {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -47,17 +49,17 @@ export function MenuToggle({
       <button
         ref={buttonRef}
         type="button"
-        className={styles.menuButton}
+        className={classNames.button}
         aria-expanded={open}
         aria-controls="site-menu"
         aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpen((v) => !v)}
       >
-        <Icon name={open ? 'close' : 'menu'} />
+        {open ? icons.close : icons.open}
       </button>
       <nav
         id="site-menu"
-        className={styles.panel}
+        className={classNames.panel}
         aria-label={label}
         hidden={!open}
         onClick={(e) => {

@@ -32,10 +32,10 @@ const serverSnapshot = (): View => 'cards'
  */
 export function ViewToggle({
   targetId,
-  labels = { group: 'Харагдах байдал', cards: 'Карт', list: 'Жагсаалт' },
+  labels,
 }: {
   targetId: string
-  labels?: { group: string; cards: string; list: string }
+  labels: { group: string; cards: string; list: string }
 }) {
   const view = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
 
