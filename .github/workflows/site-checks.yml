@@ -71,6 +71,22 @@ jobs:
           [ -n "$(rank "$grade")" ] && [ "$(rank "$grade")" -ge "$(rank "$MIN_GRADE")" ] ||
             { echo "::error::Observatory $grade < $MIN_GRADE"; exit 1; }
 
+      # CDN нийтийн хуудсанд `Access-Control-Allow-Origin: *` тавьдаг тул (.zap/rules-live.tsv) нэвтрэлттэй
+      # хэсэгт гадны origin-д CORS нээгдээгүйг энд тусад нь баталгаажуулна.
+      - name: /api ба /admin-д CORS нээлттэй биш
+        if: ${{ !cancelled() }}
+        run: |
+          bad=0
+          for path in /api/users/me /admin/login; do
+            h=$(curl -sS -o /dev/null -D - --max-time 20 -H 'Origin: https://cors-check.invalid' "$SITE_URL$path" | tr -d '\r')
+            acao=$(printf '%s\n' "$h" | grep -i '^access-control-allow-origin:' | cut -d: -f2- | xargs || true)
+            echo "$path: Access-Control-Allow-Origin='${acao}'"
+            case "$acao" in '*'|*cors-check.invalid*) echo "::error::$path гадны origin-д нээлттэй"; bad=1 ;; esac
+          done
+          exit "$bad"
+
       - name: OWASP ZAP baseline
         if: ${{ !cancelled() }}
+        env:
+          ZAP_RULES_EXTRA: .zap/rules-live.tsv
         run: scripts/zap-baseline.sh "$SITE_URL"

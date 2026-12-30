@@ -1,0 +1,5 @@
+# Зөвхөн бодит сайтын (Vercel CDN) ZAP шалгалтад нэмэгдэх дүрэм: site-checks.yml. CI-ийн локал build-д эдгээр
+# толгой гардаггүй тул тэнд хатуу (WARN) хэвээр. INFO = тайланд харагдана, workflow-г унагахгүй.
+10015	INFO	(Нийтийн static хуудсанд Vercel `public, max-age=0, must-revalidate` тавьдаг: хувийн өгөгдөлгүй, CDN-ээр санаатай; админ, API no-store)
+10050	INFO	(`Age` толгой: Vercel CDN-ийн кэшээс ирсэн нийтийн хуудас, docs/security.md «Хурд»)
+10098	INFO	(Vercel CDN нийтийн static хариунд `Access-Control-Allow-Origin: *` нэмдэг; нэвтрэлтгүй, cookie-гүй агуулга. /api, /admin-ийг site-checks тусад нь шалгана)
