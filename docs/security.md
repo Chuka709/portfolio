@@ -22,7 +22,7 @@
 | Холбоо барих     | Server action (Origin шалгалт), серверийн шалгалт, honeypot, IP тутам цагт 3 / сайтад 30 (DB), IP-г HMAC hash-аар л; Inquiries нийтийн API-д хаалттай                                                                     | unit, int, e2e       |
 | Хурд             | Нүүр static + ISR, tag-аар шинэчлэлт; next/font өөрийн домэйноос; зураг AVIF/WebP хэмжээгээр; нүүрний JS ≤140 KB хязгаар CI-д                                                                                             | e2e                  |
 | Нөөц             | Долоо хоног бүр `pg_dump` (+ медиа), хоосон DB-д сэргээж мөрийн тоо, RLS-ийг тулгана; age-ээр шифрлэж 90 хоног (docs/backup.md)                                                                                           | CI, `backup.yml`     |
-| OWASP ZAP        | PR бүрт prod build дээр baseline (идэвхгүй) шалгалт; WARN ч CI-г унагана; зөвшөөрсөн 5 дүрэм шалтгаантайгаа `.zap/rules.tsv`-д                                                                                            | CI                   |
+| OWASP ZAP        | PR бүрт prod build дээр baseline (идэвхгүй) шалгалт; WARN ч CI-г унагана; зөвшөөрсөн 5 дүрэм шалтгаантайгаа `.zap/rules.tsv`-д; бодит сайтад Vercel CDN-ийн 3 толгойг INFO (`.zap/rules-live.tsv`)                        | CI                   |
 
 ## Мэдэгдэж буй үлдэгдэл
 
