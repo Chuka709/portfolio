@@ -249,6 +249,41 @@ export const Projects: CollectionConfig = {
           label: '3. Кейсийн агуулга',
           fields: [
             {
+              name: 'brief',
+              label: 'Кейсийн товч',
+              type: 'group',
+              admin: {
+                description:
+                  'Гарчгийн доорх гурван мөр. Бөглөсөн мөр л харагдана; бүгд хоосон бол жагсаалт гарахгүй.',
+              },
+              fields: [
+                {
+                  name: 'audience',
+                  label: 'Хэнд',
+                  type: 'text',
+                  localized: true,
+                  maxLength: 120,
+                  admin: { placeholder: 'Тээврийн компани, флотын менежер' },
+                },
+                {
+                  name: 'solved',
+                  label: 'Юу шийдсэн',
+                  type: 'text',
+                  localized: true,
+                  maxLength: 160,
+                  admin: { placeholder: 'Гол асуудал нэг өгүүлбэрээр' },
+                },
+                {
+                  name: 'myPart',
+                  label: 'Миний хэсэг',
+                  type: 'text',
+                  localized: true,
+                  maxLength: 120,
+                  admin: { placeholder: 'Архитектур, бүрэн стек' },
+                },
+              ],
+            },
+            {
               name: 'problem',
               label: 'Асуудал *',
               type: 'textarea',

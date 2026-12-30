@@ -70,6 +70,12 @@ test('кейс: агуулга, мета, замын мөр, дараагийн 
   for (const id of ['problem', 'solution', 'features', 'screens', 'result']) {
     expect(html).toContain(`id="${id}"`)
   }
+  // Кейсийн товч: гурван мөр, дарааллаараа.
+  const brief = /<ul aria-label="Товч"[^>]*>(.*?)<\/ul>/s.exec(html)
+  expect(brief).not.toBeNull()
+  expect(brief![1]).toMatch(
+    /Хэнд:.*Тээврийн компани, флотын менежер.*Юу шийдсэн:.*Олон мянган машиныг.*Миний хэсэг:.*Архитектур, бүрэн стек/s,
+  )
   // Архитектур бөглөөгүй тул хэсэг ч, агуулгын холбоос ч алга (хоосон хэсэг харуулахгүй).
   expect(html).not.toContain('id="arch"')
   expect(html).toContain('href="https://example.com/"')
@@ -115,4 +121,10 @@ test('зургийн оновчлогч төслийн зургийг өгнө (
   const res = await request.get(src!)
   expect(res.status()).toBe(200)
   expect(res.headers()['content-type']).toMatch(/^image\//)
+})
+
+test('кейс: товч мөр бөглөөгүй бол жагсаалт гарахгүй', async ({ request }) => {
+  const html = await (await request.get('/work/trap-mail')).text()
+  expect(html).toContain('<h1')
+  expect(html).not.toContain('aria-label="Товч"')
 })

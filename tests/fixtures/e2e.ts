@@ -97,6 +97,11 @@ const nomada = await payload.create({
     demoUrl: 'https://example.com/',
     results: [{ value: '20 000', label: 'тээврийн хэрэгсэл' }],
     lessons: 'Сургамж',
+    brief: {
+      audience: 'Тээврийн компани, флотын менежер',
+      solved: 'Олон мянган машиныг нэг дэлгэцээс хянах',
+      myPart: 'Архитектур, бүрэн стек',
+    },
   }),
   overrideAccess: true,
 })
@@ -114,6 +119,8 @@ await payload.update({
     demoUrl: 'https://example.com/',
     results: [{ value: '20 000', label: 'vehicles' }],
     lessons: 'Lessons',
+    // «Миний хэсэг» хоосон: бөглөсөн мөр л харагдана.
+    brief: { audience: 'Fleet operators', solved: 'Tracking thousands of vehicles on one screen' },
   }),
   overrideAccess: true,
 })
