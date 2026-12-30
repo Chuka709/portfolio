@@ -1,0 +1,104 @@
+name: Анхны өгөгдөл
+
+# Нэг удаа гараар ажиллуулна (Actions → «Анхны өгөгдөл» → Run workflow): prod DB-д migration,
+# дараа нь 4 ангилал ба анхны admin-ийг үүсгэнэ. Давтан ажиллуулахад аюулгүй: migration ажилласныг
+# алгасна, байгаа ангиллыг дахин үүсгэхгүй, хэрэглэгч байвал admin үүсгэхгүй. Тохиргоо: docs/setup.md (2).
+# Репо нийтийн тул нууц утга (DB хаяг, гэрчилгээ, имэйл, нууц үг) логт гарахгүй: бүгд environment-ийн
+# secret, GitHub логт *** болгож нууна. TLS-ийг гэрчилгээгээр бүрэн шалгана.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    name: Migration, ангилал, анхны admin
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: seed
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Тохиргоо бий эсэх
+        env:
+          DATABASE_URI: ${{ secrets.DATABASE_URI }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          missing=''
+          [ -n "$DATABASE_URI" ] || missing="$missing DATABASE_URI"
+          [ -n "$DATABASE_CA_CERT" ] || missing="$missing DATABASE_CA_CERT"
+          [ -n "$ADMIN_EMAIL" ] || missing="$missing ADMIN_EMAIL"
+          [ -n "$ADMIN_PASSWORD" ] || missing="$missing ADMIN_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::«seed» environment-д secret дутуу:$missing (docs/setup.md, 2-р хэсэг)."
+            exit 1
+          fi
+          case "$DATABASE_URI" in
+            *:6543/*) ;;
+            *) echo "::error::DATABASE_URI нь Supabase-ийн Transaction pooler (порт 6543) хаяг байх ёстой."; exit 1 ;;
+          esac
+          if [ "${#ADMIN_PASSWORD}" -lt 12 ]; then
+            echo "::error::ADMIN_PASSWORD дор хаяж 12 тэмдэгт байна."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Сан суулгах үед нууц утга орчинд байхгүй (install script-д хүрэхгүй).
+      - run: pnpm install --frozen-lockfile
+
+      # Migration, seed хоёрт PAYLOAD_SECRET-ийн утга хэрэглэгддэггүй (API түлхүүр, шифрлэлт байхгүй;
+      # нууц үгийг давс ашиглан hash хийдэг). Иймд Vercel-ийн нууцыг GitHub-д хадгалахгүйн тулд энэ
+      # ажиллагаанд л зориулсан түр утга үүсгэнэ.
+      - name: Түр PAYLOAD_SECRET
+        run: |
+          s="$(openssl rand -hex 32)"
+          echo "::add-mask::$s"
+          echo "PAYLOAD_SECRET=$s" >>"$GITHUB_ENV"
+
+      - name: Migration (prod DB)
+        env:
+          NODE_ENV: production
+          REQUIRE_S3: 'false'
+          REQUIRE_CRON: 'false'
+          DB_POOL_MAX: '2'
+          DATABASE_URI: ${{ secrets.DATABASE_URI }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+        run: pnpm migrate
+
+      - name: Ангилал ба анхны admin
+        env:
+          NODE_ENV: production
+          REQUIRE_S3: 'false'
+          REQUIRE_CRON: 'false'
+          DB_POOL_MAX: '2'
+          DATABASE_URI: ${{ secrets.DATABASE_URI }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: pnpm seed
+
+      - name: Дараагийн алхам
+        run: |
+          {
+            echo '### Анхны өгөгдөл бэлэн'
+            echo ''
+            echo '- Settings → Environments → seed → `ADMIN_PASSWORD` secret-ийг одоо устгана.'
+            echo '- Сайт асмагц `/admin`-д нэвтэрч шалгана.'
+          } >>"$GITHUB_STEP_SUMMARY"
