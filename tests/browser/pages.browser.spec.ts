@@ -264,6 +264,61 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
   }
   async function slowCpu(page: Page) {
     const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  }
+  async function observe(page: Page) {
+    await page.evaluate(() => {
+      const w = window as unknown as { __inp: number[] }
+      w.__inp = []
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.__inp.push(e.duration)
+      }).observe({
+        type: 'event',
+        durationThreshold: 16,
+        buffered: true,
+      } as PerformanceObserverInit)
+    })
+  }
+  const worst = (page: Page) =>
+    page.evaluate(async () => {
+      await new Promise((r) => setTimeout(r, 300))
+      return Math.max(0, ...(window as unknown as { __inp: number[] }).__inp)
+    })
+
+  test('цэс, горимын товч', async ({ page }) => {
+    await page.goto('/')
+    await slowCpu(page)
+    await settled(page)
+    await observe(page)
+    await page.locator('button[aria-controls="site-menu"]').tap()
+    await page.locator('button[aria-controls="site-menu"]').tap()
+    await page.getByRole('button', { name: 'Бараан горим руу шилжих' }).tap()
+    const ms = await worst(page)
+    console.log(`INP (цэс, горим): ${Math.round(ms)} мс`)
+    expect(ms).toBeLessThanOrEqual(150)
+  })
+
+  test('Төслүүдийн шүүлтүүр ба харагдац', async ({ page }) => {
+    await page.goto('/work')
+    await slowCpu(page)
+    await settled(page)
+    await observe(page)
+    const filters = page.getByRole('group', { name: 'Ангиллаар шүүх' }).getByRole('button')
+    await filters.nth(1).tap()
+    await filters.nth(0).tap()
+    const ms = await worst(page)
+    console.log(`INP (шүүлтүүр): ${Math.round(ms)} мс`)
+    expect(ms).toBeLessThanOrEqual(150)
+  })
+})
+
+test.describe('хуудас шилжих', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('Speculation Rules-ийг Chrome алдаагүй хүлээн авч, хулгана зогсоход ажиллана', async ({
+    page,
+  }) => {
+    const cdp = await page.context().newCDPSession(page)
     // Preload домэйны үйл явдлууд (Playwright-ийн protocol төрөлд бүгд ороогүй тул өөрсдөө тодорхойлов).
     type RuleSetEvent = { ruleSet: { errorType?: string; errorMessage?: string } }
     type StatusEvent = { key: { url: string }; status: string; prerenderStatus?: string }
