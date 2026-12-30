@@ -56,7 +56,9 @@
 .markLine {
   fill: none;
   stroke: var(--on-ink);
-  stroke-width: 1.6;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .markSun {
   fill: var(--cat-game);
