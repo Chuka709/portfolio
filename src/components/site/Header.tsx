@@ -24,6 +24,8 @@ type Props = {
   role?: string
   /** Нөгөө хэлний товч (EN / MN). */
   showLangSwitch?: boolean
+  /** Хоёр хэлээр байгаа замууд: орчуулаагүй хуудаснаас 404 руу хөтлөхгүй. */
+  langAvailable?: readonly string[]
 }
 
 /**
@@ -37,6 +39,7 @@ export function Header({
   name = 'Чука',
   role,
   showLangSwitch = false,
+  langAvailable,
 }: Props) {
   const d = t(locale)
   const link = (href: string) => localePath(locale, href)
@@ -71,6 +74,7 @@ export function Header({
               label={d.langSwitch.label}
               aria={d.langSwitch.aria}
               className={styles.lang}
+              available={langAvailable}
             />
           )}
           {ctaHref && (

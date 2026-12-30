@@ -118,3 +118,18 @@ test('sitemap.xml: нээлт хүртэл хоосон', async ({ request }) =>
   expect(xml).toContain('<urlset')
   expect(xml).not.toContain('<loc>')
 })
+
+test('орчуулаагүй төслийн EN товч 404 биш англи жагсаалт руу', async ({ request }) => {
+  const langHref = async (path: string) => {
+    const html = await (await request.get(path)).text()
+    return /<a href="([^"]+)"[^>]*hrefLang="(?:en|mn)"/.exec(html)?.[1]
+  }
+  // trap-mail англиар орчуулаагүй (жишээ өгөгдөл), nomada орчуулсан.
+  expect(await langHref('/work/trap-mail')).toBe('/en/work')
+  expect(await langHref('/work/nomada')).toBe('/en/work/nomada')
+  expect(await langHref('/en/work/nomada')).toBe('/work/nomada')
+  for (const path of ['/work/trap-mail', '/work/nomada', '/notes', '/contact']) {
+    const href = await langHref(path)
+    expect((await request.get(href!)).status(), `${path} → ${href}`).toBe(200)
+  }
+})
