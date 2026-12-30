@@ -36,10 +36,10 @@ async function loadLocale(locale: Locale) {
       select: { slug: true, title: true, updatedAt: true },
     }),
   ])
-  const out: { path: string; lastModified?: string }[] = []
+  const out: { path: string; lastModified?: string; noindex?: boolean }[] = []
   for (const p of pages.docs) {
     const path = p.slug ? pagePath(p.slug) : undefined
-    if (path && p.title && !p.seo?.noindex) out.push({ path, lastModified: p.updatedAt })
+    if (path && p.title) out.push({ path, lastModified: p.updatedAt, noindex: !!p.seo?.noindex })
   }
   for (const p of projects.docs)
     if (p.title && p.summary)
@@ -62,7 +62,8 @@ export const getSitemapItems = unstable_cache(
       ['mn', mn],
       ['en', en],
     ] as const) {
-      for (const i of list) {
+      for (const { noindex, ...i } of list) {
+        if (noindex) continue
         const prev = byPath.get(i.path)
         if (prev) prev.locales.push(locale)
         else byPath.set(i.path, { ...i, locales: [locale] })
@@ -71,5 +72,15 @@ export const getSitemapItems = unstable_cache(
     return [...byPath.values()]
   },
   ['sitemap-items-v2'],
+  { tags: ['pages', 'projects', 'posts'], revalidate: 60 * 60 * 24 },
+)
+
+/**
+ * Тухайн хэлээр нийтлэгдсэн хуудас, төсөл, тэмдэглэлийн замууд (угтваргүй), noindex-тэй хуудас ч орно.
+ * Хэл солих товч орчуулаагүй хуудас руу (404) биш, тухайн хэсгийн жагсаалт руу хөтлөхөд хэрэглэнэ.
+ */
+export const getLocalizedPaths = unstable_cache(
+  async (locale: Locale): Promise<string[]> => (await loadLocale(locale)).map((i) => i.path),
+  ['localized-paths'],
   { tags: ['pages', 'projects', 'posts'], revalidate: 60 * 60 * 24 },
 )
