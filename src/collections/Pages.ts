@@ -22,6 +22,7 @@ export const RESERVED_SLUGS = [
   'design-system',
   'next',
   'static',
+  'healthz',
 ] as const
 
 const LIVE_PREVIEW_BREAKPOINTS = [

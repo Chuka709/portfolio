@@ -131,3 +131,12 @@ test('нийтийн хуудас бусад сайтаас тусгаарлаг
   const admin = (await request.get('/admin/login')).headers()
   expect(admin['cross-origin-resource-policy']).toBe('same-origin')
 })
+
+test('/healthz: DB хариулбал 200, кэшлэгдэхгүй, дотоод мэдээлэл гаргахгүй', async ({ request }) => {
+  const res = await request.get('/healthz')
+  expect(res.status()).toBe(200)
+  expect(await res.json()).toEqual({ status: 'ok' })
+  expect(res.headers()['cache-control']).toContain('no-store')
+  expect(res.headers()['x-robots-tag']).toContain('noindex')
+  expect(res.headers()['x-content-type-options']).toBe('nosniff')
+})
