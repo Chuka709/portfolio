@@ -76,6 +76,21 @@ jobs:
       - name: E2E-ийн жишээ өгөгдөл (static хуудас үүнээс үүснэ)
         run: pnpm fixtures:e2e
 
+      - name: Нөөц → шифрлэх → тайлах → хоосон DB-д сэргээж тулгах
+        env:
+          SOURCE_DATABASE_URI: postgres://postgres:postgres@localhost:5432/portfolio_test
+          TARGET_DATABASE_URI: postgres://postgres:postgres@localhost:5432/restore_test
+          PG_IMAGE: postgres:17.12-alpine
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age >/dev/null
+          psql -h localhost -U postgres -c 'CREATE DATABASE restore_test'
+          age-keygen -o "$RUNNER_TEMP/test-key.txt" 2>/dev/null
+          scripts/backup/backup.sh "$RUNNER_TEMP/bk"
+          AGE_RECIPIENT="$(age-keygen -y "$RUNNER_TEMP/test-key.txt")" scripts/backup/encrypt.sh "$RUNNER_TEMP/bk"
+          mkdir "$RUNNER_TEMP/rs"
+          age -d -i "$RUNNER_TEMP/test-key.txt" "$RUNNER_TEMP/bk/backup.tar.age" | tar -C "$RUNNER_TEMP/rs" -xf -
+          scripts/backup/restore-check.sh "$RUNNER_TEMP/rs"
+
       - name: Build
         id: build
         run: pnpm build

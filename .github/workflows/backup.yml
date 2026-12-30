@@ -1,0 +1,108 @@
+name: Нөөц
+
+# Долоо хоног бүр (Даваа 02:00, УБ) prod DB-г (public схем) нөөцөлж, хоосон DB-д сэргээж
+# шалгаад, age-ээр шифрлэн artifact болгон 90 хоног хадгална. Тохиргоо: docs/backup.md.
+# Репо нийтийн тул шифрлээгүй өгөгдөл хэзээ ч artifact, логт гарахгүй.
+on:
+  schedule:
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: DB (ба медиа) нөөц, сэргээлтийн тест
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: backup
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: restore_check
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SOURCE_DATABASE_URI: ${{ secrets.BACKUP_DATABASE_URI }}
+      TARGET_DATABASE_URI: postgres://postgres:postgres@localhost:5432/restore_check
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      PG_IMAGE: postgres:17.12-alpine
+      PGPASSWORD: postgres
+    steps:
+      - name: Тохиргоо бий эсэх
+        id: cfg
+        run: |
+          if [ -z "$SOURCE_DATABASE_URI" ] || [ -z "$AGE_RECIPIENT" ]; then
+            echo "::warning::BACKUP_DATABASE_URI эсвэл BACKUP_AGE_RECIPIENT тохируулаагүй (docs/backup.md). Нөөц хийгдсэнгүй."
+            echo "ready=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - name: age суулгах, SSL гэрчилгээ
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          CA_CERT: ${{ secrets.BACKUP_DATABASE_CA_CERT }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age >/dev/null
+          if [ -n "$CA_CERT" ]; then
+            printf '%s\n' "$CA_CERT" >"$RUNNER_TEMP/db-ca.crt"
+            echo "PGSSLMODE=verify-full" >>"$GITHUB_ENV"
+            echo "PGSSLROOTCERT=$RUNNER_TEMP/db-ca.crt" >>"$GITHUB_ENV"
+          else
+            echo "PGSSLMODE=require" >>"$GITHUB_ENV"
+          fi
+
+      - name: DB-г нөөцлөх
+        if: steps.cfg.outputs.ready == 'true'
+        run: scripts/backup/backup.sh "$RUNNER_TEMP/bk"
+
+      - name: Медиаг нөөцлөх (S3 тохируулсан бол)
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          S3_REGION: ${{ vars.BACKUP_S3_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+        run: |
+          if [ -n "$S3_BUCKET" ] && [ -n "$AWS_ACCESS_KEY_ID" ]; then
+            scripts/backup/media.sh "$RUNNER_TEMP/bk"
+          else
+            echo "Медиагийн S3 тохируулаагүй: зөвхөн DB."
+          fi
+
+      - name: Хоосон DB-д сэргээж тулгах
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          PGSSLMODE: disable
+          PGSSLROOTCERT: ''
+        run: scripts/backup/restore-check.sh "$RUNNER_TEMP/bk"
+
+      - name: Шифрлэх
+        if: steps.cfg.outputs.ready == 'true'
+        run: scripts/backup/encrypt.sh "$RUNNER_TEMP/bk"
+
+      - name: Шифрлэсэн нөөцийг хадгалах (90 хоног)
+        if: steps.cfg.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-${{ github.run_number }}
+          path: ${{ runner.temp }}/bk/backup.tar.age
+          retention-days: 90
+          if-no-files-found: error
