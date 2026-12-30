@@ -87,7 +87,7 @@ Settings → Git (шинэ цэсэнд Build and Deployment) → **Ignored Buil
 5. Vercel бүртгэлд 2FA асаана.
 
 6. **Функцийн бүс** (`vercel.json`-ийн `regions`): Supabase-ийн бүстэй ижил байна (Supabase → Project Settings →
-   General → Region). Singapore → `sin1`, Tokyo → `hnd1`, Seoul → `icn1`, Mumbai → `bom1`. Анхдагч `iad1`
+   General → Region). Singapore → `sin1` (одоогийн тохиргоо), Tokyo → `hnd1`, Seoul → `icn1`, Mumbai → `bom1`. Анхдагч `iad1`
    (Вашингтон) үед админы хүсэлт бүр DB-ээс хэдэн арван удаа тив дамжин асуудаг тул удаан. Одоогийн бүсийг
    «Сайтын хяналт»-ын лог дахь `x-vercel-id`-ийн сүүлийн хэсэг харуулна.
 
