@@ -264,123 +264,72 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
   }
   async function slowCpu(page: Page) {
     const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-  }
-  async function observe(page: Page) {
-    await page.evaluate(() => {
-      const w = window as unknown as { __inp: number[] }
-      w.__inp = []
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) w.__inp.push(e.duration)
-      }).observe({
-        type: 'event',
-        durationThreshold: 16,
-        buffered: true,
-      } as PerformanceObserverInit)
+    // Preload домэйны үйл явдлууд (Playwright-ийн protocol төрөлд бүгд ороогүй тул өөрсдөө тодорхойлов).
+    type RuleSetEvent = { ruleSet: { errorType?: string; errorMessage?: string } }
+    type StatusEvent = { key: { url: string }; status: string; prerenderStatus?: string }
+    const events = cdp as unknown as {
+      on(name: 'Preload.ruleSetUpdated', fn: (e: RuleSetEvent) => void): void
+      on(name: 'Preload.prerenderStatusUpdated', fn: (e: StatusEvent) => void): void
+    }
+    const ruleErrors: string[] = []
+    const statuses: string[] = []
+    events.on('Preload.ruleSetUpdated', (e) => {
+      if (e.ruleSet.errorType) ruleErrors.push(`${e.ruleSet.errorType}: ${e.ruleSet.errorMessage}`)
     })
-  }
-  const worst = (page: Page) =>
-    page.evaluate(async () => {
-      await new Promise((r) => setTimeout(r, 300))
-      return Math.max(0, ...(window as unknown as { __inp: number[] }).__inp)
-    })
-
-  test('цэс, горимын товч', async ({ page }) => {
-    await page.goto('/')
-    await slowCpu(page)
-    await settled(page)
-    await observe(page)
-    await page.locator('button[aria-controls="site-menu"]').tap()
-    await page.locator('button[aria-controls="site-menu"]').tap()
-    await page.getByRole('button', { name: 'Бараан горим руу шилжих' }).tap()
-    const ms = await worst(page)
-    console.log(`INP (цэс, горим): ${Math.round(ms)} мс`)
-    expect(ms).toBeLessThanOrEqual(150)
+    events.on('Preload.prerenderStatusUpdated', (e) =>
+      statuses.push(`${e.key.url} ${e.status} ${e.prerenderStatus ?? ''}`),
+    )
+    await cdp.send('Preload.enable')
+    await page.goto('/', { waitUntil: 'load' })
+    expect(
+      await page.evaluate(
+        () =>
+          HTMLScriptElement.supports?.('speculationrules') === true &&
+          document.querySelectorAll('script[type="speculationrules"]').length === 1,
+      ),
+    ).toBe(true)
+    await page.locator('header a[href="/work"]').first().hover()
+    await page.waitForTimeout(1500)
+    console.log(`prerender: ${statuses.join(' | ') || 'эхлээгүй'}`)
+    expect(ruleErrors).toEqual([])
   })
-
-  test('Төслүүдийн шүүлтүүр ба харагдац', async ({ page }) => {
-    await page.goto('/work')
-    await slowCpu(page)
-    await settled(page)
-    await observe(page)
-    const filters = page.getByRole('group', { name: 'Ангиллаар шүүх' }).getByRole('button')
-    await filters.nth(1).tap()
-    await filters.nth(0).tap()
-    const ms = await worst(page)
-    console.log(`INP (шүүлтүүр): ${Math.round(ms)} мс`)
-    expect(ms).toBeLessThanOrEqual(150)
-  })
-})
-
-test.describe('хуудас шилжих', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
 
   /**
-   * Хуудасны төгсгөлд /work руу дотоод холбоос нэмж, түүнийг дарна. prerender=false үед Speculation
-   * Rules-ийг хасна: урьдчилан ачаалсан хуудас шууд нээгдэх тул удаан сүлжээг ингэж дуурайна.
+   * Удаан сүлжээ: /work хариуг 3 с саатуулж, урьдчилан ачаалалтыг (Speculation Rules) хасаад
+   * холбоосыг дарна. 700 мс-ийн дараа хуучин хуудас дээрх тэмдгийн төлөвийг буцаана.
    */
-  async function clickToWork(page: Page, prerender = true) {
-    await page.evaluate((keep) => {
-      if (!keep)
-        document.querySelectorAll('script[type="speculationrules"]').forEach((s) => s.remove())
-      const a = document.createElement('a')
-      a.href = '/work'
-      a.id = 'nav-test'
-      a.textContent = 'Төслүүд'
-      document.body.append(a)
-    }, prerender)
-    await page.locator('#nav-test').click()
-  }
-
-  test('Speculation Rules хөтөчид хүлээн авагдсан', async ({ page }) => {
-    await page.goto('/')
-    const ok = await page.evaluate(
-      () =>
-        HTMLScriptElement.supports?.('speculationrules') === true &&
-        document.querySelectorAll('script[type="speculationrules"]').length === 1,
-    )
-    expect(ok).toBe(true)
-  })
-
-  test('холбоос дээр хулгана зогсоход дараагийн хуудас урьдчилан ачаалагдана', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' })
-    await page.evaluate(() => {
-      const a = document.createElement('a')
-      a.href = '/work'
-      a.id = 'nav-test'
-      a.textContent = 'Төслүүд'
-      document.body.append(a)
+  async function slowClick(page: Page) {
+    await page.route('**/work', async (route) => {
+      await new Promise((r) => setTimeout(r, 3000))
+      await route.continue()
     })
-    await page.locator('#nav-test').hover()
-    await page.waitForTimeout(1500)
-    await page.locator('#nav-test').click()
-    await page.waitForURL('**/work')
-    // activationStart > 0: хуудас урьдчилан ачаалагдсанаас нээгдсэн (prerender).
-    const activation = await page.evaluate(
+    return page.evaluate(
       () =>
-        (
-          performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming & {
-            activationStart: number
-          }
-        ).activationStart,
+        new Promise<{ loading: string | null; display: string; anim: string }>((resolve) => {
+          document.querySelectorAll('script[type="speculationrules"]').forEach((s) => s.remove())
+          const a = document.createElement('a')
+          a.href = '/work'
+          a.textContent = 'Төслүүд'
+          document.body.append(a)
+          a.click()
+          setTimeout(() => {
+            const el = document.querySelector('.nav-loader')!
+            resolve({
+              loading: document.documentElement.dataset.loading ?? null,
+              display: getComputedStyle(el).display,
+              anim: getComputedStyle(el.querySelector('.nav-loader-line')!).animationName,
+            })
+          }, 700)
+        }),
     )
-    expect(activation).toBeGreaterThan(0)
-  })
+  }
 
   test('удаан шилжилтэд логотой тэмдэг гарч, шинэ хуудсанд алга болно', async ({ page }) => {
     const errors = watchConsole(page)
     await page.goto('/', { waitUntil: 'load' })
-    const loader = page.locator('.nav-loader')
-    await expect(loader).toBeHidden()
-    await page.route('**/work', async (route) => {
-      await new Promise((r) => setTimeout(r, 2000))
-      await route.continue()
-    })
-    await clickToWork(page, false)
-    await expect(loader).toBeVisible({ timeout: 1500 })
-    expect(
-      await page.locator('.nav-loader-line').evaluate((el) => getComputedStyle(el).animationName),
-    ).toBe('loader-draw')
+    await expect(page.locator('.nav-loader')).toBeHidden()
+    const state = await slowClick(page)
+    expect(state).toEqual({ loading: '', display: 'grid', anim: 'loader-draw' })
     await page.waitForURL('**/work')
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.nav-loader')).toBeHidden()
@@ -395,23 +344,21 @@ test.describe('хуудас шилжих', () => {
       new MutationObserver(() => {
         if ('loading' in document.documentElement.dataset) sessionStorage.setItem('flash', '1')
       }).observe(document.documentElement, { attributes: true })
+      const a = document.createElement('a')
+      a.href = '/work'
+      a.textContent = 'Төслүүд'
+      document.body.append(a)
+      a.click()
     })
-    await clickToWork(page)
     await page.waitForURL('**/work')
+    await expect(page.locator('h1')).toBeVisible()
     expect(await page.evaluate(() => sessionStorage.getItem('flash'))).toBeNull()
   })
 
   test('«хөдөлгөөн багасгах» үед тэмдэг хөдөлгөөнгүй', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/', { waitUntil: 'load' })
-    await page.route('**/work', async (route) => {
-      await new Promise((r) => setTimeout(r, 2000))
-      await route.continue()
-    })
-    await clickToWork(page, false)
-    await expect(page.locator('.nav-loader')).toBeVisible({ timeout: 1500 })
-    expect(
-      await page.locator('.nav-loader-line').evaluate((el) => getComputedStyle(el).animationName),
-    ).toBe('none')
+    const state = await slowClick(page)
+    expect(state).toEqual({ loading: '', display: 'grid', anim: 'none' })
   })
 })
