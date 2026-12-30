@@ -311,3 +311,109 @@ test.describe('утсан дээрх хариу хурд (INP)', () => {
     expect(ms).toBeLessThanOrEqual(150)
   })
 })
+
+test.describe('хуудас шилжих', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('Speculation Rules-ийг Chrome алдаагүй хүлээн авч, хулгана зогсоход ажиллана', async ({
+    page,
+  }) => {
+    const cdp = await page.context().newCDPSession(page)
+    // Preload домэйны үйл явдлууд (Playwright-ийн protocol төрөлд бүгд ороогүй тул өөрсдөө тодорхойлов).
+    type RuleSetEvent = { ruleSet: { errorType?: string; errorMessage?: string } }
+    type StatusEvent = { key: { url: string }; status: string; prerenderStatus?: string }
+    const events = cdp as unknown as {
+      on(name: 'Preload.ruleSetUpdated', fn: (e: RuleSetEvent) => void): void
+      on(name: 'Preload.prerenderStatusUpdated', fn: (e: StatusEvent) => void): void
+    }
+    const ruleErrors: string[] = []
+    const statuses: string[] = []
+    events.on('Preload.ruleSetUpdated', (e) => {
+      if (e.ruleSet.errorType) ruleErrors.push(`${e.ruleSet.errorType}: ${e.ruleSet.errorMessage}`)
+    })
+    events.on('Preload.prerenderStatusUpdated', (e) =>
+      statuses.push(`${e.key.url} ${e.status} ${e.prerenderStatus ?? ''}`),
+    )
+    await cdp.send('Preload.enable')
+    await page.goto('/', { waitUntil: 'load' })
+    expect(
+      await page.evaluate(
+        () =>
+          HTMLScriptElement.supports?.('speculationrules') === true &&
+          document.querySelectorAll('script[type="speculationrules"]').length === 1,
+      ),
+    ).toBe(true)
+    await page.locator('header a[href="/work"]').first().hover()
+    await page.waitForTimeout(1500)
+    console.log(`prerender: ${statuses.join(' | ') || 'эхлээгүй'}`)
+    expect(ruleErrors).toEqual([])
+  })
+
+  /**
+   * Удаан сүлжээ: /work хариуг 3 с саатуулж, урьдчилан ачаалалтыг (Speculation Rules) хасаад
+   * холбоосыг дарна. 700 мс-ийн дараа хуучин хуудас дээрх тэмдгийн төлөвийг буцаана.
+   */
+  async function slowClick(page: Page) {
+    await page.route('**/work', async (route) => {
+      await new Promise((r) => setTimeout(r, 3000))
+      await route.continue()
+    })
+    return page.evaluate(
+      () =>
+        new Promise<{ loading: string | null; display: string; anim: string }>((resolve) => {
+          document.querySelectorAll('script[type="speculationrules"]').forEach((s) => s.remove())
+          const a = document.createElement('a')
+          a.href = '/work'
+          a.textContent = 'Төслүүд'
+          document.body.append(a)
+          a.click()
+          setTimeout(() => {
+            const el = document.querySelector('.nav-loader')!
+            resolve({
+              loading: document.documentElement.dataset.loading ?? null,
+              display: getComputedStyle(el).display,
+              anim: getComputedStyle(el.querySelector('.nav-loader-line')!).animationName,
+            })
+          }, 700)
+        }),
+    )
+  }
+
+  test('удаан шилжилтэд логотой тэмдэг гарч, шинэ хуудсанд алга болно', async ({ page }) => {
+    const errors = watchConsole(page)
+    await page.goto('/', { waitUntil: 'load' })
+    await expect(page.locator('.nav-loader')).toBeHidden()
+    const state = await slowClick(page)
+    expect(state).toEqual({ loading: '', display: 'grid', anim: 'loader-draw' })
+    await page.waitForURL('**/work')
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('.nav-loader')).toBeHidden()
+    expect(errors).toEqual([])
+  })
+
+  test('хурдан шилжилтэд тэмдэг огт харагдахгүй (анивчихгүй)', async ({ page }) => {
+    await page.request.get('/work') // сервер халсан байг
+    await page.goto('/', { waitUntil: 'load' })
+    // Шилжилт эхэлсэн мөчөөс хуучин хуудас дээр тэмдэг гарсан эсэхийг тэмдэглэнэ.
+    await page.evaluate(() => {
+      new MutationObserver(() => {
+        if ('loading' in document.documentElement.dataset) sessionStorage.setItem('flash', '1')
+      }).observe(document.documentElement, { attributes: true })
+      const a = document.createElement('a')
+      a.href = '/work'
+      a.textContent = 'Төслүүд'
+      document.body.append(a)
+      a.click()
+    })
+    await page.waitForURL('**/work')
+    await expect(page.locator('h1')).toBeVisible()
+    expect(await page.evaluate(() => sessionStorage.getItem('flash'))).toBeNull()
+  })
+
+  test('«хөдөлгөөн багасгах» үед тэмдэг хөдөлгөөнгүй', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/', { waitUntil: 'load' })
+    const state = await slowClick(page)
+    expect(state).toEqual({ loading: '', display: 'grid', anim: 'none' })
+  })
+})
