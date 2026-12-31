@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/lib/pagePaths'
 
@@ -58,6 +58,7 @@ export function SearchButton({
 }) {
   const [Comp, setComp] = useState<typeof Dialog | null>(null)
   const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
 
   const show = useCallback(() => {
     load().then(
@@ -79,6 +80,8 @@ export function SearchButton({
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener(OPEN_EVENT, show)
+    // Товчлол ажиллахад бэлэн (hydration дууссан): хөтчийн тест үүнийг хүлээнэ.
+    button.current?.setAttribute('data-ready', '')
     return () => {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener(OPEN_EVENT, show)
@@ -88,6 +91,7 @@ export function SearchButton({
   return (
     <>
       <button
+        ref={button}
         type="button"
         className={className}
         aria-label={labels.open}
