@@ -184,6 +184,44 @@
     background-size: 0 0.07em;
   }
 }
+/* Төсөл нийтлэгдээгүй үеийн чимэглэл (HeroArt): зөвхөн desktop-д, өнгө токеноос. */
+.heroArt {
+  display: none;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  justify-self: end;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 1024px) {
+  .heroArt {
+    display: block;
+  }
+}
+.artPaper {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.artFar {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  opacity: 0.5;
+}
+.artMid {
+  stroke: var(--line-strong);
+  stroke-width: 3;
+}
+.artNear {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+.artSun {
+  fill: var(--cat-game);
+  stroke: none;
+}
 /* Газрын зурагтай үед гарчиг баганадаа багтах хэмжээтэй (дизайн: 40 → 76 px). */
 .heroGrid .heroTitle {
   font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);

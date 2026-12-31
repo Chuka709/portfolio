@@ -101,7 +101,7 @@
   --space-8: 64px;
   --space-9: 96px;
   --space-10: 144px;
-  --section-y: clamp(48px, 24px + 7.5vw, 144px); /* хэсгийн босоо зай */
+  --section-y: clamp(48px, 24px + 5vw, 96px); /* хэсгийн босоо зай */
 
   /* — Layout — */
   --max-w: 1280px;

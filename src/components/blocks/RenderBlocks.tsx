@@ -13,6 +13,7 @@ import { categoryStyle, safeHref } from '@/lib/ui'
 import type { Document, Media, Page } from '@/payload-types'
 
 import styles from './Blocks.module.css'
+import { HeroArt } from './HeroArt'
 import { HeroMap } from './HeroMap'
 import { RichTextContent } from './RichTextContent'
 import { BlockHeading, Section } from './Section'
@@ -70,6 +71,8 @@ async function Hero({
     ? await Promise.all([getProjectSummaries(locale), getCategories(locale)])
     : [[], []]
   const hasMap = projects.length > 0
+  // Газрын зураг хүссэн ч нийтэлсэн төсөл алга бол баруун тал хоосон үлдэхгүй.
+  const showArt = showMap && !hasMap
   const d = t(locale).blocks
   // Тодруулсан үг бүр дарааллаараа ангиллын өнгөтэй доогуур зураас (газрын зураг байгаа үед).
   const decorate = hasMap
@@ -85,7 +88,7 @@ async function Hero({
     : undefined
   return (
     <Section settings={settings}>
-      <div className={hasMap ? styles.heroGrid : undefined}>
+      <div className={hasMap || showArt ? styles.heroGrid : undefined}>
         <div className={styles.hero}>
           {block.eyebrow && <p className={`eyebrow ${animated ? 'rise' : ''}`}>{block.eyebrow}</p>}
           {/* LCP элемент: зөвхөн transform хөдөлгөөн (.rise-t), opacity 0-ээс эхлэхгүй. */}
@@ -116,6 +119,14 @@ async function Hero({
           )}
           {block.availability && <span className={styles.availability}>{block.availability}</span>}
         </div>
+        {showArt && (
+          <div
+            className={animated ? 'rise' : undefined}
+            style={{ '--d': '200ms' } as React.CSSProperties}
+          >
+            <HeroArt />
+          </div>
+        )}
         {hasMap && (
           <div
             className={animated ? 'rise' : undefined}
