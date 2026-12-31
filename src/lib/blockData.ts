@@ -28,6 +28,12 @@ const category = (c: number | Category | null | undefined): CategoryRef | null =
       }
     : null
 
+/** Эхний бөглөсөн «Үр дүн» мөр (карт, жагсаалтад). */
+function headlineResult(results: Project['results']): ProjectSummary['result'] {
+  const r = (results ?? []).find((x) => x.value?.trim() && x.label?.trim())
+  return r ? { value: r.value, label: r.label } : null
+}
+
 export function toProjectSummary(p: Project, index: number): ProjectSummary {
   return {
     slug: p.slug,
@@ -39,6 +45,7 @@ export function toProjectSummary(p: Project, index: number): ProjectSummary {
     stack: (p.stack ?? []).map((s) => s.label),
     category: category(p.category),
     image: media(p.cardImage) ?? media(p.cover),
+    result: headlineResult(p.results),
   }
 }
 
@@ -65,6 +72,7 @@ export const getProjectSummaries = unstable_cache(
         stack: true,
         cover: true,
         cardImage: true,
+        results: true,
       },
     })
     // Англид: орчуулаагүй (нэр, товч тайлбаргүй) төслийг харуулахгүй.

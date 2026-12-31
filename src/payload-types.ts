@@ -350,6 +350,7 @@ export interface Project {
     | {
         value: string;
         label: string;
+        source?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1319,6 +1320,7 @@ export interface ProjectsSelect<T extends boolean = true> {
     | {
         value?: T;
         label?: T;
+        source?: T;
         id?: T;
       };
   lessons?: T;
