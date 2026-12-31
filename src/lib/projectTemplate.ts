@@ -262,9 +262,13 @@ export function projectCompleteness(
  */
 export const LOCALIZED_TEXT_FIELDS = ['title', 'summary', 'role', 'problem', 'solution'] as const
 
-export function secondaryLocaleGaps(doc: ProjectLike): string[] {
+/**
+ * Англи хувилбарын дутуу: эхэлсэн бол (эсвэл `required` — «Англиар нийтлэх» сонгосон бол)
+ * нэр ба товч тайлбар заавал.
+ */
+export function secondaryLocaleGaps(doc: ProjectLike, required = false): string[] {
   const started = LOCALIZED_TEXT_FIELDS.some((f) => filled(doc[f]))
-  if (!started) return []
+  if (!started && !required) return []
   const gaps: string[] = []
   if (!filled(doc.title)) gaps.push('Нэр')
   if (!filled(doc.summary)) gaps.push('Товч тайлбар')

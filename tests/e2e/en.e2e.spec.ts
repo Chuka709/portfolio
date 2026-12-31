@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 
 /**
  * Англи хувилбар (/en), hreflang, robots, sitemap (4-р шат). Өгөгдөл: tests/fixtures/e2e.ts —
- * Nomada, «about» хуудас, цэс англиар орчуулагдсан; Урхин захидал, тэмдэглэл орчуулаагүй.
+ * Nomada, «about» хуудас, цэс англиар нийтлэгдсэн; Урхин захидал, тэмдэглэл англи текстэй ч
+ * «Англиар нийтлэх» сонгоогүй тул англид харагдахгүй.
  */
 
 const BASE = 'http://localhost:3100'
@@ -38,6 +39,8 @@ test('/en/work: зөвхөн орчуулсан төсөл', async ({ request })
   expect(html).toContain('href="/en/work/nomada"')
   expect(html).not.toContain('trap-mail')
   expect(html).not.toContain('Урхин захидал')
+  // Англи текстэй ч «Англиар нийтлэх» сонгоогүй.
+  expect(html).not.toContain('Trap Mail')
 })
 
 test('/en/work/nomada: англи агуулга, canonical, hreflang', async ({ request }) => {
@@ -74,6 +77,8 @@ for (const path of ['/en/work/trap-mail', '/en/notes/supabase-free-tier', '/en/n
     expect(html).toContain('This page was')
     expect(html).not.toContain('Урхин захидал')
     expect(html).not.toContain('Supabase-ийн үнэгүй багцад багтаах')
+    expect(html).not.toContain('Trap Mail')
+    expect(html).not.toContain('Fitting the Supabase free tier')
   })
 }
 

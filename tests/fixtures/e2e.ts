@@ -105,7 +105,7 @@ const nomada = await payload.create({
   }),
   overrideAccess: true,
 })
-// Англи орчуулга зөвхөн Nomada-д (Урхин захидал, тэмдэглэл орчуулаагүй → /en дээр харагдахгүй).
+// Англиар нийтлэгдсэн нь зөвхөн Nomada (Урхин захидал, тэмдэглэл англи текстэй ч «Англиар нийтлэх» сонгоогүй).
 await payload.update({
   collection: 'projects',
   id: nomada.id,
@@ -113,6 +113,7 @@ await payload.update({
   // Шаардлагатай талбарууд хэл тус бүрт бөглөгдөнө; гарчиг, товчийг англиар.
   data: completeProject(system.id, cover, screens, {
     summary: 'Fleet tracking for 20,000 vehicles',
+    publishEn: true,
     relatedPosts: [note.id],
     featured: true,
     order: 1,
@@ -124,7 +125,7 @@ await payload.update({
   }),
   overrideAccess: true,
 })
-await payload.create({
+const trapMail = await payload.create({
   collection: 'projects',
   data: completeProject(game.id, cover, screens, {
     title: 'Урхин захидал',
@@ -132,6 +133,27 @@ await payload.create({
     status: 'prototype',
     order: 2,
   }),
+  overrideAccess: true,
+})
+// Англи орчуулгатай ч «Англиар нийтлэх» сонгоогүй → англи сайтад харагдахгүй.
+await payload.update({
+  collection: 'projects',
+  id: trapMail.id,
+  locale: 'en',
+  data: completeProject(game.id, cover, screens, {
+    title: 'Trap Mail',
+    summary: 'Puzzle levels sent by link',
+    slug: 'trap-mail',
+    status: 'prototype',
+    order: 2,
+  }),
+  overrideAccess: true,
+})
+await payload.update({
+  collection: 'posts',
+  id: note.id,
+  locale: 'en',
+  data: { title: 'Fitting the Supabase free tier' },
   overrideAccess: true,
 })
 await payload.create({
@@ -159,6 +181,7 @@ await payload.update({
   locale: 'en',
   data: {
     title: 'About me',
+    publishEn: true,
     layout: (about.layout ?? []).map((b) => ({ ...b, title: 'About *me*', text: 'Introduction' })),
     seo: { description: 'About me description' },
   },

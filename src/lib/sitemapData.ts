@@ -4,14 +4,14 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
-import { type Locale, noFallback, pagePath } from '@/lib/pagePaths'
+import { type Locale, noFallback, pagePath, publicWhere } from '@/lib/pagePaths'
 
 /** path нь угтваргүй (монгол) зам; locales нь тухайн хэлээр орчуулагдсан эсэх. */
 export type SitemapItem = { path: string; lastModified?: string; locales: Locale[] }
 
 async function loadLocale(locale: Locale) {
   const payload = await getPayload({ config })
-  const published = { _status: { equals: 'published' } } as const
+  const published = publicWhere(locale)
   const common = { depth: 0, overrideAccess: false, locale, ...noFallback(locale) } as const
   const [pages, projects, posts] = await Promise.all([
     payload.find({

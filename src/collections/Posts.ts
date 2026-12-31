@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authorsSaveDraftsOnly, isPublisher, isStaff, isWriter, publishedOrStaff } from '@/access'
 import { slugField } from '@/fields/slug'
+import { publishEnField } from '@/fields/publishEn'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 
 export const Posts: CollectionConfig = {
@@ -9,7 +10,7 @@ export const Posts: CollectionConfig = {
   labels: { singular: 'Тэмдэглэл', plural: 'Тэмдэглэл' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'publishedAt', '_status'],
+    defaultColumns: ['title', 'publishedAt', '_status', 'publishEn'],
     group: 'Контент',
     components: {
       edit: { PublishButton: '/components/admin/RolePublishButton#RolePublishButton' },
@@ -34,6 +35,7 @@ export const Posts: CollectionConfig = {
     afterDelete: [revalidateCollectionDelete('posts')],
   },
   fields: [
+    publishEnField('гарчиг'),
     {
       name: 'title',
       label: 'Гарчиг',

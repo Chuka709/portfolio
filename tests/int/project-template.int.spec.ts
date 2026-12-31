@@ -142,6 +142,44 @@ describe('Төсөл оруулах нэгдсэн загвар (сервер)',
     expect(published._status).toBe('published')
   })
 
+  it('«Англиар нийтлэх» сонгосон ч англи нэр, товчгүй бол нийтлэхгүй', async () => {
+    await rejectsWith(
+      payload.create({
+        collection: 'projects',
+        data: completeProject(category, cover, screens, { slug: 'en-flag', publishEn: true }),
+        overrideAccess: true,
+      }),
+      /Англиар нийтлэх/,
+    )
+    const doc = await payload.create({
+      collection: 'projects',
+      data: completeProject(category, cover, screens, { slug: 'en-flag' }),
+      overrideAccess: true,
+    })
+    expect(doc.publishEn).toBe(false)
+    await payload.update({
+      collection: 'projects',
+      id: doc.id,
+      locale: 'en',
+      data: completeProject(category, cover, screens, {
+        slug: 'en-flag',
+        title: 'Flag EN',
+        summary: 'Published in English',
+        publishEn: true,
+      }),
+      overrideAccess: true,
+    })
+    const en = await payload.find({
+      collection: 'projects',
+      locale: 'en',
+      fallbackLocale: false,
+      where: { slug: { equals: 'en-flag' }, _status: { equals: 'published' }, publishEn: { equals: true } },
+      overrideAccess: false,
+      depth: 0,
+    })
+    expect(en.docs[0]?.title).toBe('Flag EN')
+  })
+
   it('нийтэлсэн төслийн англи хувилбарыг засахад монгол хувилбар хөндөгдөхгүй', async () => {
     const doc = await payload.create({
       collection: 'projects',

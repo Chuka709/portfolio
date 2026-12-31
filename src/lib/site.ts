@@ -5,7 +5,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import { NAV_ITEMS, NAV_ITEMS_EN } from '@/components/site/nav'
-import { type Locale, noFallback } from '@/lib/pagePaths'
+import { type Locale, noFallback, publicWhere } from '@/lib/pagePaths'
 import { cleanLinks, type NavLinkItem } from '@/lib/siteHelpers'
 import type { Page } from '@/payload-types'
 
@@ -94,7 +94,7 @@ export const getPublishedPage = unstable_cache(
       depth: 2,
       limit: 1,
       overrideAccess: false,
-      where: { slug: { equals: slug }, _status: { equals: 'published' } },
+      where: { slug: { equals: slug }, ...publicWhere(locale) },
     })
     const page = docs[0] as Page | undefined
     // Англид: орчуулаагүй (нэргүй) хуудас байхгүй гэж үзнэ.
@@ -115,7 +115,7 @@ export const getPublishedPageSlugs = unstable_cache(
       depth: 0,
       limit: 200,
       overrideAccess: false,
-      where: { _status: { equals: 'published' } },
+      where: publicWhere(locale),
       select: { slug: true, title: true },
     })
     return docs.filter((d) => d.title && d.slug && d.slug !== 'home').map((d) => d.slug as string)

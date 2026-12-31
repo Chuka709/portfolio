@@ -4,6 +4,7 @@ import { authorsSaveDraftsOnly, isPublisher, isStaff, isWriter, publishedOrStaff
 import { PAGE_BLOCKS } from '@/blocks'
 import { seoGroup } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
+import { publishEnField } from '@/fields/publishEn'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { pagePath, previewPath } from '@/lib/pagePaths'
 
@@ -36,7 +37,7 @@ export const Pages: CollectionConfig = {
   labels: { singular: 'Хуудас', plural: 'Хуудсууд' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'slug', '_status', 'publishEn', 'updatedAt'],
     group: 'Контент',
     description: 'Блокоор угсардаг хуудас. «home» холбоостой хуудас нүүр хуудас болно.',
     livePreview: {
@@ -69,6 +70,7 @@ export const Pages: CollectionConfig = {
     afterDelete: [revalidateCollectionDelete('pages')],
   },
   fields: [
+    publishEnField('нэр'),
     {
       name: 'title',
       label: 'Нэр',

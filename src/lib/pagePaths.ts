@@ -1,3 +1,5 @@
+import type { Where } from 'payload'
+
 /** Хуудасны нийтийн зам ба урьдчилан харах зам (Payload ба Next.js хоёулаа хэрэглэнэ). */
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const LOCALES = ['mn', 'en'] as const
@@ -29,3 +31,12 @@ export function previewPath(collection: 'pages', slug: unknown, locale?: unknown
  */
 export const noFallback = (locale: Locale) =>
   locale === 'en' ? ({ fallbackLocale: false } as const) : ({} as const)
+
+/**
+ * Нийтийн сайтад харагдах нөхцөл: нийтлэгдсэн, англид мөн «Англиар нийтлэх» сонгосон.
+ * Payload-ийн where-д дэлгэнэ: `where: { ...publicWhere(locale), slug: { equals } }`.
+ */
+export const publicWhere = (locale: Locale): Where =>
+  locale === 'en'
+    ? { _status: { equals: 'published' }, publishEn: { equals: true } }
+    : { _status: { equals: 'published' } }

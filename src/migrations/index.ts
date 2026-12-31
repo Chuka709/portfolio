@@ -5,6 +5,7 @@ import * as migration_20261229_114205_roles_schedule_publish from './20261229_11
 import * as migration_20261229_140306_inquiries_contact_form from './20261229_140306_inquiries_contact_form';
 import * as migration_20261230_022333_case_brief from './20261230_022333_case_brief';
 import * as migration_20261231_050250_page_stats from './20261231_050250_page_stats';
+import * as migration_20261231_073906_publish_en from './20261231_073906_publish_en';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261231_050250_page_stats.up,
     down: migration_20261231_050250_page_stats.down,
-    name: '20261231_050250_page_stats'
+    name: '20261231_050250_page_stats',
+  },
+  {
+    up: migration_20261231_073906_publish_en.up,
+    down: migration_20261231_073906_publish_en.down,
+    name: '20261231_073906_publish_en'
   },
 ];

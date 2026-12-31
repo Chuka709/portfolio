@@ -80,7 +80,12 @@ export async function CaseView({ params, locale }: { params: Params; locale: Loc
   const features = p.features ?? []
   const results = p.results ?? []
   const posts = (p.relatedPosts ?? []).filter(
-    (x): x is Post => typeof x === 'object' && !!x && x._status === 'published',
+    (x): x is Post =>
+      typeof x === 'object' &&
+      !!x &&
+      x._status === 'published' &&
+      !!x.title &&
+      (locale !== 'en' || !!x.publishEn),
   )
 
   const links = [

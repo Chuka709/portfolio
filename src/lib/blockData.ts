@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 import type { NoteSummary } from '@/components/ui/NoteRow'
 import type { ProjectSummary } from '@/components/ui/ProjectCard'
 import type { CategoryRef } from '@/components/ui/types'
-import { type Locale, noFallback } from '@/lib/pagePaths'
+import { type Locale, noFallback, publicWhere } from '@/lib/pagePaths'
 import type { Category, Media, Project } from '@/payload-types'
 
 /**
@@ -53,7 +53,7 @@ export const getProjectSummaries = unstable_cache(
       limit: 100,
       sort: 'order',
       overrideAccess: false,
-      where: { _status: { equals: 'published' } },
+      where: publicWhere(locale),
       select: {
         title: true,
         slug: true,
@@ -91,7 +91,7 @@ export const getLatestNotes = unstable_cache(
       limit: Math.min(Math.max(count, 1), 6),
       sort: '-publishedAt',
       overrideAccess: false,
-      where: { _status: { equals: 'published' }, publishedAt: { exists: true } },
+      where: { ...publicWhere(locale), publishedAt: { exists: true } },
       select: { title: true, slug: true, excerpt: true, publishedAt: true },
     })
     return docs
