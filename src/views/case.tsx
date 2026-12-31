@@ -10,6 +10,7 @@ import { StatusLabel } from '@/components/ui/StatusLabel'
 import { localePath, t, type Locale } from '@/i18n'
 import { getProjectSummaries } from '@/lib/blockData'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { formatPeriod, getPublishedProject } from '@/lib/projectData'
 import { cssIdent, safeHref } from '@/lib/ui'
 import type { Category, Media, Post } from '@/payload-types'
@@ -46,7 +47,8 @@ export async function caseMetadata(params: Params, locale: Locale): Promise<Meta
     title: p.title,
     description: p.summary,
     path: localePath(locale, path),
-    ogImage: p.ogImage ?? p.cover,
+    ogImage: p.ogImage,
+    card: ogPath(locale, 'work', p.slug),
     languages: other ? { mn: path, en: localePath('en', path) } : undefined,
   })
 }

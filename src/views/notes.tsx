@@ -6,6 +6,7 @@ import { NoteRow } from '@/components/ui/NoteRow'
 import type { CategoryRef } from '@/components/ui/types'
 import { localePath, t, type Locale } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { getPublishedNotes } from '@/lib/notesData'
 
 import styles from './notes.module.css'
@@ -18,6 +19,7 @@ export function notesMetadata(locale: Locale): Promise<Metadata> {
     title: n.metaTitle,
     description: n.description,
     path: localePath(locale, '/notes'),
+    card: ogPath(locale, 'notes'),
     languages: { mn: '/notes', en: '/en/notes' },
   })
 }

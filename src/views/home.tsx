@@ -5,6 +5,7 @@ import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import { localePath, type Locale } from '@/i18n'
 import { DEFAULT_HOME_BLOCKS, DEFAULT_HOME_BLOCKS_EN } from '@/lib/defaultHome'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { getPublishedPage } from '@/lib/site'
 
 async function loadHome(locale: Locale) {
@@ -24,6 +25,7 @@ export async function homeMetadata(locale: Locale): Promise<Metadata> {
     locale,
     seo: page?.seo,
     path: localePath(locale, '/'),
+    card: ogPath(locale, 'site'),
     // Нүүр хоёр хэлээр үргэлж байна (CMS-гүй бол кодын анхдагч).
     languages: { mn: '/', en: '/en' },
   })

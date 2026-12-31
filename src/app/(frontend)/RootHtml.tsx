@@ -5,6 +5,7 @@ import { t, type Locale } from '@/i18n'
 import { brandCss } from '@/lib/brand'
 import { NAV_LOADER_SCRIPT, SPECULATION_RULES } from '@/lib/navLoader'
 import { getBrand } from '@/lib/queries'
+import { SITE_DEFAULTS } from '@/lib/siteDefaults'
 
 import { manrope, playfair, playfairItalic } from './fonts'
 import '@/styles/tokens.css'
@@ -17,28 +18,17 @@ import '@/styles/motion.css'
  */
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
-const DEFAULTS: Record<Locale, { title: string; description: string }> = {
-  mn: {
-    title: 'Chuka',
-    description: 'Миний бүтээсэн төслүүд: систем, газрын зураг, тоглоом, ном, контент.',
-  },
-  en: {
-    title: 'Chuka',
-    description: 'Projects I have built: systems, maps, games, books and content.',
-  },
-}
-
 export async function rootMetadata(locale: Locale): Promise<Metadata> {
   const brand = await getBrand(locale)
   const seo = brand?.seo
   const og = seo?.ogImage && typeof seo.ogImage === 'object' ? seo.ogImage : null
-  const title = seo?.title || DEFAULTS[locale].title
+  const title = seo?.title || SITE_DEFAULTS[locale].title
   // Нээлт хүртэл индекслүүлэхгүй: админ «noindex»-ийг санаатай унтраасан үед л нээгдэнэ.
   const index = seo?.noindex === false
   return {
     metadataBase: new URL(serverUrl),
     title: { default: title, template: `%s · ${title}` },
-    description: seo?.description || DEFAULTS[locale].description,
+    description: seo?.description || SITE_DEFAULTS[locale].description,
     robots: { index, follow: index },
     openGraph: {
       locale: locale === 'en' ? 'en_US' : 'mn_MN',
@@ -46,6 +36,8 @@ export async function rootMetadata(locale: Locale): Promise<Metadata> {
         ? { images: [{ url: og.sizes?.og?.url ?? og.url, width: 1200, height: 630, alt: og.alt }] }
         : {}),
     },
+    // X (Twitter) og:image-ийг том зургаар харуулна.
+    twitter: { card: 'summary_large_image' },
   }
 }
 

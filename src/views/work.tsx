@@ -8,6 +8,7 @@ import { ProjectCard } from '@/components/ui/ProjectCard'
 import { localePath, t, type Locale } from '@/i18n'
 import { getCategories, getProjectSummaries } from '@/lib/blockData'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { categoryStyle } from '@/lib/ui'
 
 import styles from './work.module.css'
@@ -20,6 +21,7 @@ export function workMetadata(locale: Locale): Promise<Metadata> {
     title: d.title,
     description: d.description,
     path: localePath(locale, '/work'),
+    card: ogPath(locale, 'work'),
     languages: { mn: '/work', en: '/en/work' },
   })
 }
