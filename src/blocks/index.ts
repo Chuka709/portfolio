@@ -237,6 +237,37 @@ export const CtaBlock: Block = {
   ],
 }
 
+/** Татах файл (CV): хэл тус бүрт өөр PDF; тухайн хэлээр файлгүй бол блок харагдахгүй. */
+export const DownloadBlock: Block = {
+  slug: 'download',
+  labels: { singular: 'Файл татах (CV)', plural: 'Файл татах' },
+  interfaceName: 'DownloadBlock',
+  fields: [
+    heading('Гарчиг (заавал биш)', false),
+    { name: 'text', label: 'Тайлбар', type: 'textarea', localized: true, maxLength: 240 },
+    {
+      name: 'file',
+      label: 'PDF файл',
+      type: 'upload',
+      relationTo: 'documents',
+      localized: true,
+      admin: {
+        description:
+          'Монгол, англи хэлээр тус тусад нь сонгоно. Шинэчлэхдээ «Файл (PDF)»-ээс тухайн файлыг нээж шинэ PDF оруулахад товч шинэ файлыг татуулна.',
+      },
+    },
+    {
+      name: 'label',
+      label: 'Товчны текст',
+      type: 'text',
+      localized: true,
+      maxLength: 40,
+      admin: { description: 'Хоосон бол «CV татах».' },
+    },
+    blockSettings,
+  ],
+}
+
 export const FaqBlock: Block = {
   slug: 'faq',
   labels: { singular: 'Асуулт, хариулт', plural: 'Асуулт, хариулт' },
@@ -313,6 +344,7 @@ export const PAGE_BLOCKS: Block[] = [
   LatestNotesBlock,
   RichTextBlock,
   CtaBlock,
+  DownloadBlock,
   FaqBlock,
   GalleryBlock,
 ]

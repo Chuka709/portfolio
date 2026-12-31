@@ -6,7 +6,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { completeProject, createImage, resetDb } from '../int/helpers'
+import { completeProject, createImage, pdfFile, resetDb } from '../int/helpers'
 
 const db = process.env.DATABASE_URI ?? ''
 if (!/\/portfolio_test(\?|$)/.test(db)) {
@@ -164,13 +164,23 @@ await payload.create({
 })
 
 const settings = { animation: 'full', background: 'bg', hideOnMobile: false } as const
+// CV зөвхөн монголоор: англи хуудсанд татах товч гарахгүй.
+const cv = await payload.create({
+  collection: 'documents',
+  data: { title: 'CV' },
+  file: pdfFile('chuka-cv.pdf'),
+  overrideAccess: true,
+})
 const about = await payload.create({
   collection: 'pages',
   data: {
     title: 'Миний тухай',
     slug: 'about',
     _status: 'published',
-    layout: [{ blockType: 'hero', title: 'Миний *тухай*', text: 'Танилцуулга', settings }],
+    layout: [
+      { blockType: 'hero', title: 'Миний *тухай*', text: 'Танилцуулга', settings },
+      { blockType: 'download', heading: 'Анкет', file: cv.id, settings },
+    ],
     seo: { description: 'Миний тухай тайлбар' },
   },
   overrideAccess: true,
@@ -182,7 +192,11 @@ await payload.update({
   data: {
     title: 'About me',
     publishEn: true,
-    layout: (about.layout ?? []).map((b) => ({ ...b, title: 'About *me*', text: 'Introduction' })),
+    layout: (about.layout ?? []).map((b) =>
+      b.blockType === 'download'
+        ? { ...b, heading: 'Résumé', file: null }
+        : { ...b, title: 'About *me*', text: 'Introduction' },
+    ),
     seo: { description: 'About me description' },
   },
   overrideAccess: true,

@@ -92,6 +92,8 @@ const mn = {
     other: '',
   },
   blocks: {
+    download: 'CV татах',
+    pdf: (size: string) => `PDF · ${size}`,
     noFeatured: 'Нийтлэгдсэн онцлох төсөл алга.',
     map: {
       aria: 'Төслүүдийг газрын зураг дээрх дугаартай цэгээр харуулсан хэв маяг',
@@ -246,6 +248,8 @@ const en: Dict = {
     other: 'Монгол хувилбар',
   },
   blocks: {
+    download: 'Download CV',
+    pdf: (size: string) => `PDF · ${size}`,
     noFeatured: 'No featured projects published yet.',
     map: {
       aria: 'Projects shown as numbered points on a stylised map',
