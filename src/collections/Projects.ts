@@ -203,6 +203,9 @@ export const Projects: CollectionConfig = {
               type: 'upload',
               relationTo: 'media',
               filterOptions: mediaOfKind('raster'),
+              admin: {
+                description: 'Хоосон бол төслийн нэр, ангилал, логотой зураг автоматаар үүснэ.',
+              },
             },
             {
               name: 'mobileScreens',

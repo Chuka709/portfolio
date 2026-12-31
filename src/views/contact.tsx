@@ -4,6 +4,7 @@ import React from 'react'
 import { localePath, t, type Locale } from '@/i18n'
 import { INTENT_VALUES } from '@/lib/inquiryLimits'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { getPublishedPage, getSiteChrome } from '@/lib/site'
 import { safeHref } from '@/lib/ui'
 
@@ -37,6 +38,7 @@ export function contactMetadata(locale: Locale): Promise<Metadata> {
     title: c.metaTitle,
     description: c.description,
     path: localePath(locale, '/contact'),
+    card: ogPath(locale, 'contact'),
     languages: { mn: '/contact', en: '/en/contact' },
   })
 }

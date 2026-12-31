@@ -28,6 +28,7 @@ export const seoGroup = (): GroupField => ({
       type: 'upload',
       relationTo: 'media',
       filterOptions: () => ({ mimeType: { in: [...RASTER_MIME_TYPES] } }),
+      admin: { description: 'Хоосон бол нэр, лого, өнгөтэй зураг автоматаар үүснэ.' },
     },
     {
       name: 'noindex',

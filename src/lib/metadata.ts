@@ -30,6 +30,7 @@ export async function pageMetadata({
   description,
   path,
   ogImage,
+  card,
   languages,
 }: {
   locale?: 'mn' | 'en'
@@ -37,14 +38,24 @@ export async function pageMetadata({
   title?: string | null
   description?: string | null
   path: string
+  /** Хуудсанд гараар сонгосон хуваалцах зураг (нүүр зураг биш). */
   ogImage?: number | Media | null
+  /** Автомат хуваалцах зургийн зам (lib/og/data ogPath). CMS-д SEO зураг сонгоогүй үед хэрэглэнэ. */
+  card?: string
   /** hreflang: хоёр хэл хоёулаа байгаа үед л (орчуулаагүй хуудсыг заахгүй). */
   languages?: { mn?: string; en?: string }
 }): Promise<Metadata> {
   const t = seo?.title || title || undefined
   const d = seo?.description || description || undefined
-  // Next.js openGraph-ийг бүхэлд нь солидог тул сайтын анхдагч зургийг энд дахин өгнө.
-  const images = ogOf(seo?.ogImage) ?? ogOf(ogImage) ?? ogOf((await getBrand(locale))?.seo?.ogImage)
+  // Дараалал: гараар сонгосон зураг (SEO, төслийн «Хуваалцах зураг») → автомат зураг (нэр, лого)
+  // → сайтын анхдагч. Next.js openGraph-ийг бүхэлд нь солидог тул энд дахин өгнө.
+  const images =
+    ogOf(seo?.ogImage) ??
+    ogOf(ogImage) ??
+    (card
+      ? [{ url: card, width: 1200, height: 630, alt: t ?? '', type: 'image/png' }]
+      : undefined) ??
+    ogOf((await getBrand(locale))?.seo?.ogImage)
   return {
     ...(t ? { title: t } : {}),
     ...(d ? { description: d } : {}),

@@ -10,6 +10,8 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Хуваалцах зургийн фонт (process.cwd()-ээс уншдаг тул trace-д заавал оруулна).
+  outputFileTracingIncludes: { '/og/**': ['./src/lib/og/fonts/*.ttf'] },
   reactStrictMode: true,
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -32,6 +34,14 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Content-Security-Policy', value: publicCsp() },
           ...publicIsolationHeaders,
+        ],
+      },
+      {
+        // Хуваалцах зургийг Facebook, LinkedIn, мессенжер өөр домэйноос харуулдаг.
+        source: '/og/:path*',
+        headers: [
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
         ],
       },
     ]

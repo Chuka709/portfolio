@@ -5,6 +5,7 @@ import React from 'react'
 import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import { localePath, t, type Locale } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { getPublishedPage, getPublishedPageSlugs } from '@/lib/site'
 
 /**
@@ -40,6 +41,7 @@ export async function cmsPageMetadata(params: SlugParams, locale: Locale): Promi
     seo: page.seo,
     title: page.title,
     path: localePath(locale, path),
+    card: ogPath(locale, 'page', page.slug),
     languages: other ? { mn: path, en: localePath('en', path) } : undefined,
   })
 }

@@ -169,6 +169,9 @@ export interface Page {
   seo?: {
     title?: string | null;
     description?: string | null;
+    /**
+     * Хоосон бол нэр, лого, өнгөтэй зураг автоматаар үүснэ.
+     */
     ogImage?: (number | null) | Media;
     noindex?: boolean | null;
   };
@@ -300,6 +303,9 @@ export interface Project {
   cover: number | Media;
   desktopScreens: (number | Media)[];
   cardImage?: (number | null) | Media;
+  /**
+   * Хоосон бол төслийн нэр, ангилал, логотой зураг автоматаар үүснэ.
+   */
   ogImage?: (number | null) | Media;
   mobileScreens?: (number | Media)[] | null;
   logo?: (number | null) | Media;
@@ -1479,6 +1485,9 @@ export interface Brand {
   seo?: {
     title?: string | null;
     description?: string | null;
+    /**
+     * Хуудас бүр өөрийн нэртэй зургийг автоматаар авдаг. Энэ зураг зөвхөн тусгай зураггүй хуудсанд (жишээ нь 404) гарна.
+     */
     ogImage?: (number | null) | Media;
     /**
      * Нээлт хүртэл асаалттай байлгана.

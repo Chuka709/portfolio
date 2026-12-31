@@ -7,6 +7,7 @@ import { RichTextContent } from '@/components/blocks/RichTextContent'
 import { ImageSlot } from '@/components/ui/ImageSlot'
 import { localePath, t, type Locale } from '@/i18n'
 import { pageMetadata } from '@/lib/metadata'
+import { ogPath } from '@/lib/og/path'
 import { getPublishedNote, getPublishedNotes } from '@/lib/notesData'
 import type { Media } from '@/payload-types'
 
@@ -45,7 +46,7 @@ export async function noteMetadata(params: NoteParams, locale: Locale): Promise<
     title: note.post.title,
     description: note.post.excerpt,
     path: localePath(locale, path),
-    ogImage: note.post.cover,
+    card: ogPath(locale, 'notes', note.post.slug),
     languages: other ? { mn: path, en: localePath('en', path) } : undefined,
   })
   return {

@@ -93,6 +93,10 @@ export const Brand: GlobalConfig = {
                   type: 'upload',
                   relationTo: 'media',
                   filterOptions: () => ({ mimeType: { in: [...RASTER_MIME_TYPES] } }),
+                  admin: {
+                    description:
+                      'Хуудас бүр өөрийн нэртэй зургийг автоматаар авдаг. Энэ зураг зөвхөн тусгай зураггүй хуудсанд (жишээ нь 404) гарна.',
+                  },
                 },
                 {
                   name: 'noindex',
