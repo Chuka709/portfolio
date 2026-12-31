@@ -2,9 +2,12 @@
 
 import config from '@payload-config'
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { clientIp, type FieldErrors, parseInquiry } from '@/lib/inquiry'
+import { env } from '@/lib/env'
+import { sendInquiryNotice } from '@/lib/notify'
 import { hashIp, isRateLimited } from '@/lib/rateLimit'
 
 export type ContactState =
@@ -32,7 +35,8 @@ const valuesOf = (form: FormData): Values => {
 
 /**
  * «Холбоо барих» маягт. Next.js server action нь Origin-ыг Host-той тулгаж (CSRF) шалгадаг.
- * Шалгалт, honeypot, IP тутмын хязгаар → зөвхөн зөвшөөрсөн талбарыг Inquiries-д бичнэ.
+ * Шалгалт, honeypot, IP тутмын хязгаар → зөвхөн зөвшөөрсөн талбарыг Inquiries-д бичнэ,
+ * дараа нь эзэнд имэйлээр мэдэгдэнэ (lib/notify, тохируулсан бол).
  * Алдааны дэлгэрэнгүйг хэрэглэгчид харуулахгүй.
  */
 const TEXT = {
@@ -73,11 +77,15 @@ export async function submitInquiry(_prev: ContactState, form: FormData): Promis
         values: valuesOf(form),
       }
     }
-    await payload.create({
+    const doc = await payload.create({
       collection: 'inquiries',
       overrideAccess: true,
       data: { ...parsed.data, handled: false, ipHash },
     })
+    // Имэйл мэдэгдэл хариуны дараа: маягтыг удаашруулахгүй, амжилтгүй болсон ч захидал хадгалагдсан.
+    after(() =>
+      sendInquiryNotice(payload, parsed.data, { id: doc.id, locale, serverUrl: env.serverUrl }),
+    )
     return { status: 'sent' }
   } catch (error) {
     console.error('inquiry: хадгалж чадсангүй', error instanceof Error ? error.message : 'unknown')
