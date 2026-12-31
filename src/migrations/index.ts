@@ -1,9 +1,10 @@
-import * as migration_20261229_090748_initial from './20261229_090748_initial'
-import * as migration_20261229_090900_lockdown_public_schema from './20261229_090900_lockdown_public_schema'
-import * as migration_20261229_104022_pages_brand_navigation from './20261229_104022_pages_brand_navigation'
-import * as migration_20261229_114205_roles_schedule_publish from './20261229_114205_roles_schedule_publish'
-import * as migration_20261229_140306_inquiries_contact_form from './20261229_140306_inquiries_contact_form'
-import * as migration_20261230_022333_case_brief from './20261230_022333_case_brief'
+import * as migration_20261229_090748_initial from './20261229_090748_initial';
+import * as migration_20261229_090900_lockdown_public_schema from './20261229_090900_lockdown_public_schema';
+import * as migration_20261229_104022_pages_brand_navigation from './20261229_104022_pages_brand_navigation';
+import * as migration_20261229_114205_roles_schedule_publish from './20261229_114205_roles_schedule_publish';
+import * as migration_20261229_140306_inquiries_contact_form from './20261229_140306_inquiries_contact_form';
+import * as migration_20261230_022333_case_brief from './20261230_022333_case_brief';
+import * as migration_20261231_050250_page_stats from './20261231_050250_page_stats';
 
 export const migrations = [
   {
@@ -36,4 +37,9 @@ export const migrations = [
     down: migration_20261230_022333_case_brief.down,
     name: '20261230_022333_case_brief',
   },
-]
+  {
+    up: migration_20261231_050250_page_stats.up,
+    down: migration_20261231_050250_page_stats.down,
+    name: '20261231_050250_page_stats'
+  },
+];

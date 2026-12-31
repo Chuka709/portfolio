@@ -158,3 +158,32 @@ test('статистикийн скрипт Vercel production-оос бусад 
     expect(html, path).not.toContain('/_vercel/insights')
   }
 })
+
+test('статистикийн тоолуур: үргэлж 204, өөр домэйн ба GET-д юу ч задруулахгүй', async ({
+  request,
+}) => {
+  const body = JSON.stringify({ p: '/work/nomada', r: '' })
+  const cases: Record<string, string>[] = [
+    { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' },
+    { 'sec-fetch-site': 'same-origin', 'user-agent': 'curl/8.0' },
+    { 'sec-fetch-site': 'same-origin' },
+  ]
+  for (const headers of cases) {
+    const res = await request.post('/api/pv', { data: body, headers })
+    expect(res.status()).toBe(204)
+    expect(await res.text()).toBe('')
+  }
+  expect((await request.get('/api/pv')).status()).toBe(405)
+  const html = await (await request.get('/')).text()
+  expect(html).toContain("'/api/pv'")
+})
+
+test('админы статистик нэвтрээгүй хүнд харагдахгүй', async ({ request }) => {
+  // Payload нэвтрэх (эсвэл анхны хэрэглэгч үүсгэх) хуудас руу шилжүүлнэ; тоо огт гарахгүй.
+  const res = await request.get('/admin/stats', { maxRedirects: 0 })
+  const html = await res.text()
+  expect(html).toMatch(/NEXT_REDIRECT;replace;\/admin\/(login|create-first-user)/)
+  expect(html).not.toContain('pf-stats-kpi')
+  expect(html).not.toContain('Хамгийн их үзсэн')
+  expect(res.headers()['cache-control']).toContain('no-store')
+})

@@ -6,6 +6,7 @@ import { ANALYTICS_SCRIPT, analyticsEnabled } from '@/lib/analytics'
 import { brandCss } from '@/lib/brand'
 import { NAV_LOADER_SCRIPT, SPECULATION_RULES } from '@/lib/navLoader'
 import { getBrand } from '@/lib/queries'
+import { STATS_SCRIPT, statsEnabled } from '@/lib/stats/beacon'
 import { SITE_DEFAULTS } from '@/lib/siteDefaults'
 
 import { manrope, playfair, playfairItalic } from './fonts'
@@ -79,6 +80,7 @@ export async function RootHtml({
         <script dangerouslySetInnerHTML={{ __html: NAV_LOADER_SCRIPT }} />
         <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION_RULES }} />
         {analyticsEnabled() && <script dangerouslySetInnerHTML={{ __html: ANALYTICS_SCRIPT }} />}
+        {statsEnabled() && <script dangerouslySetInnerHTML={{ __html: STATS_SCRIPT }} />}
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       </head>
       <body>

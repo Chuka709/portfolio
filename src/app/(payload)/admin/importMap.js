@@ -27,6 +27,9 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { AdminIcon as AdminIcon_82bf52383bd18c94956517d46fb7278f } from '../../../components/admin/BrandGraphics'
 import { AdminLogo as AdminLogo_82bf52383bd18c94956517d46fb7278f } from '../../../components/admin/BrandGraphics'
+import { StatsNavLink as StatsNavLink_a051390eb9301b4610a469d9947a88d7 } from '../../../components/admin/stats/StatsNavLink'
+import { StatsSummary as StatsSummary_ee511db27cabc9c930e846ceb639bbbd } from '../../../components/admin/stats/StatsSummary'
+import { StatsView as StatsView_93fd534231603209f52ec89927b99bb5 } from '../../../components/admin/stats/StatsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -61,6 +64,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/BrandGraphics#AdminIcon": AdminIcon_82bf52383bd18c94956517d46fb7278f,
   "/components/admin/BrandGraphics#AdminLogo": AdminLogo_82bf52383bd18c94956517d46fb7278f,
+  "/components/admin/stats/StatsNavLink#StatsNavLink": StatsNavLink_a051390eb9301b4610a469d9947a88d7,
+  "/components/admin/stats/StatsSummary#StatsSummary": StatsSummary_ee511db27cabc9c930e846ceb639bbbd,
+  "/components/admin/stats/StatsView#StatsView": StatsView_93fd534231603209f52ec89927b99bb5,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }
