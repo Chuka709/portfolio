@@ -11,6 +11,7 @@ import { LogoMark } from './Logo'
 import { MenuToggle } from './MenuToggle'
 import { NAV_ITEMS } from './nav'
 import { NavLink } from './NavLink'
+import { SearchButton, SearchOpen } from './SearchButton'
 import { ThemeToggle } from './ThemeToggle'
 
 type Item = { label: string; href: string }
@@ -27,6 +28,8 @@ type Props = {
   showLangSwitch?: boolean
   /** Хоёр хэлээр байгаа замууд: орчуулаагүй хуудаснаас 404 руу хөтлөхгүй. */
   langAvailable?: readonly string[]
+  /** Сайт доторх хайлтын товч (Ctrl/⌘+K). */
+  showSearch?: boolean
 }
 
 /**
@@ -41,6 +44,7 @@ export function Header({
   role,
   showLangSwitch = false,
   langAvailable,
+  showSearch = false,
 }: Props) {
   const d = t(locale)
   const link = (href: string) => localePath(locale, href)
@@ -68,6 +72,28 @@ export function Header({
         </nav>
 
         <div className={styles.actions}>
+          {showSearch && (
+            <SearchButton
+              locale={locale}
+              labels={d.search}
+              className={`${styles.themeButton} ${styles.search}`}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </SearchButton>
+          )}
           <ThemeToggle
             labels={{ toDark: d.toDark, toLight: d.toLight }}
             className={styles.themeButton}
@@ -132,6 +158,11 @@ export function Header({
                 </span>
               </NavLink>
             ))}
+            {showSearch && (
+              <SearchOpen className={`${styles.panelLink} ${styles.panelSearch}`}>
+                {d.search.open}
+              </SearchOpen>
+            )}
             {ctaHref && (
               <Button href={ctaHref} size="lg" block className={styles.panelCta}>
                 {button.label}
