@@ -10,7 +10,7 @@ import { getCategories, getLatestNotes, getProjectSummaries } from '@/lib/blockD
 import { localePath, t } from '@/i18n'
 import type { Locale } from '@/lib/pagePaths'
 import { categoryStyle, safeHref } from '@/lib/ui'
-import type { Media, Page } from '@/payload-types'
+import type { Document, Media, Page } from '@/payload-types'
 
 import styles from './Blocks.module.css'
 import { HeroMap } from './HeroMap'
@@ -286,6 +286,42 @@ function Cta({ block, locale }: { block: Of<'cta'>; locale: Locale }) {
   )
 }
 
+const fileSize = (bytes: number | null | undefined, locale: Locale) => {
+  if (!bytes) return null
+  const kb = bytes / 1024
+  const n = kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toFixed(1)} MB`
+  return locale === 'mn' ? n.replace('.', ',') : n
+}
+
+/** PDF татах (CV). Тухайн хэлээр файлгүй, эсвэл буруу холбоостой бол юу ч харуулахгүй. */
+function Download({ block, locale }: { block: Of<'download'>; locale: Locale }) {
+  const file = block.file && typeof block.file === 'object' ? (block.file as Document) : null
+  // Payload-ийн файл замаар (өөрийн домэйн, Storage-ийн хандалтын шалгалттай), серверийн URL-аас үл хамааран.
+  if (!file?.filename || file.mimeType !== 'application/pdf') return null
+  const href = `/api/documents/file/${encodeURIComponent(file.filename)}`
+  const d = t(locale).blocks
+  const size = fileSize(file.filesize, locale)
+  const name = (file.filename ?? 'cv.pdf').replace(/[^\w.-]+/g, '-')
+  return (
+    <Section settings={block.settings} label={block.heading || undefined}>
+      <div className={styles.cta}>
+        {block.heading && <BlockHeading>{block.heading}</BlockHeading>}
+        {block.text && <p className={styles.lead}>{block.text}</p>}
+        <Button
+          href={href}
+          download={name}
+          type="application/pdf"
+          variant={block.settings?.background === 'band' ? 'inverse' : 'primary'}
+          size="lg"
+        >
+          {block.label || d.download}
+        </Button>
+        {size && <p className={styles.fileMeta}>{d.pdf(size)}</p>}
+      </div>
+    </Section>
+  )
+}
+
 function Faq({ block }: { block: Of<'faq'> }) {
   return (
     <Section settings={block.settings} label={block.heading}>
@@ -370,6 +406,8 @@ export async function RenderBlocks({
             return <RichTextBlock key={key} block={block} locale={locale} />
           case 'cta':
             return <Cta key={key} block={block} locale={locale} />
+          case 'download':
+            return <Download key={key} block={block} locale={locale} />
           case 'faq':
             return <Faq key={key} block={block} />
           case 'gallery':

@@ -72,6 +72,7 @@ export interface Config {
     categories: Category;
     posts: Post;
     media: Media;
+    documents: Document;
     inquiries: Inquiry;
     users: User;
     'page-stats': PageStat;
@@ -89,6 +90,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'page-stats': PageStatsSelect<false> | PageStatsSelect<true>;
@@ -170,6 +172,7 @@ export interface Page {
         | LatestNotesBlock
         | RichTextBlock
         | CtaBlock
+        | DownloadBlock
         | FaqBlock
         | GalleryBlock
       )[]
@@ -635,6 +638,54 @@ export interface CtaBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DownloadBlock".
+ */
+export interface DownloadBlock {
+  heading?: string | null;
+  text?: string | null;
+  /**
+   * Монгол, англи хэлээр тус тусад нь сонгоно. Шинэчлэхдээ «Файл (PDF)»-ээс тухайн файлыг нээж шинэ PDF оруулахад товч шинэ файлыг татуулна.
+   */
+  file?: (number | null) | Document;
+  /**
+   * Хоосон бол «CV татах».
+   */
+  label?: string | null;
+  settings: {
+    /**
+     * Бүтэн: гарч ирэх хөдөлгөөн. Зөөлөн: зөвхөн бүдгэрнэ. «Хөдөлгөөн багасгах»-тай хүнд үргэлж хөдөлгөөнгүй.
+     */
+    animation: 'full' | 'soft' | 'off';
+    background: 'bg' | 'surface' | 'band';
+    hideOnMobile?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'download';
+}
+/**
+ * Татах PDF (CV г.м.). Нийтэд нээлттэй тул хувийн мэдээлэл (гэрийн хаяг, регистр) оруулахгүй, PDF-ийн «Properties»-оос зохиогчийн нэмэлт мэдээллийг шалгана.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "FaqBlock".
  */
 export interface FaqBlock {
@@ -881,6 +932,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
       } | null)
@@ -956,6 +1011,7 @@ export interface PagesSelect<T extends boolean = true> {
         latestNotes?: T | LatestNotesBlockSelect<T>;
         richText?: T | RichTextBlockSelect<T>;
         cta?: T | CtaBlockSelect<T>;
+        download?: T | DownloadBlockSelect<T>;
         faq?: T | FaqBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
       };
@@ -1138,6 +1194,25 @@ export interface CtaBlockSelect<T extends boolean = true> {
         label?: T;
         href?: T;
       };
+  settings?:
+    | T
+    | {
+        animation?: T;
+        background?: T;
+        hideOnMobile?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DownloadBlock_select".
+ */
+export interface DownloadBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  file?: T;
+  label?: T;
   settings?:
     | T
     | {
@@ -1378,6 +1453,24 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

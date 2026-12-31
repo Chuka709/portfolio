@@ -17,6 +17,7 @@ export async function resetDb(payload: Payload) {
     'posts',
     'inquiries',
     'media',
+    'documents',
     'users',
   ] as const) {
     await payload.delete({ collection, where: { id: { exists: true } }, overrideAccess: true })
@@ -46,6 +47,19 @@ export async function getCategoryId(payload: Payload): Promise<number> {
     overrideAccess: true,
   })
   return doc.id
+}
+
+/** Жижиг хүчинтэй PDF (CV-ийн туршилтад). */
+export function pdfFile(name = 'cv.pdf', padding = 0) {
+  const data = Buffer.concat([
+    Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n', 'latin1'),
+    Buffer.alloc(padding, 32),
+    Buffer.from(
+      '2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\nxref\n0 1\n0000000000 65535 f \ntrailer<</Size 1/Root 1 0 R>>\nstartxref\n0\n%%EOF\n',
+      'latin1',
+    ),
+  ])
+  return { data, mimetype: 'application/pdf', name, size: data.length }
 }
 
 /** Тухайн хэмжээтэй нэг өнгийн JPEG (жижиг, хурдан). */
