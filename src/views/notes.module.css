@@ -19,3 +19,16 @@
 .empty {
   color: var(--muted);
 }
+.rss {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.rss a {
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rss a:hover {
+    color: var(--ink);
+  }
+}
