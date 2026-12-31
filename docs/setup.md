@@ -104,3 +104,29 @@ Settings → Git (шинэ цэсэнд Build and Deployment) → **Ignored Buil
 `Authorization: Bearer`-ээр автоматаар илгээнэ, өөр хэн ч ажиллуулж чадахгүй. Hobby багц өдөрт нэгээс олон cron
 зөвшөөрдөггүй тул анхдагч нь өдөр бүр. Pro багцтай бол `schedule`-ийг `*/5 * * * *` болгоход 5 минутын нарийвчлалтай
 болно. Яаралтай бол админ хэрэглэгч `/api/payload-jobs/run`-ийг нэвтэрсэн үедээ нээж ажиллуулж болно.
+
+## Захидлын имэйл мэдэгдэл (Resend)
+
+«Холбоо барих» маягтаар захидал ирэхэд танд имэйл ирнэ (захидал админы «Хүсэлтүүд»-д хадгалагдсаар).
+Имэйлд «Хариулах» дарвал шууд илгээгч рүү очно. Тохиргоогүй бол мэдэгдэл унтраастай, маягт хэвийн ажиллана.
+Resend-ийн үнэгүй багц: сард 3,000, өдөрт 100 имэйл; спамаас хамгаалж өдөрт 40-өөс олон мэдэгдэл явуулахгүй
+(`src/lib/notify.ts`). Зочны бичсэн текст энгийн текстээр очно (HTML-гүй).
+
+1. resend.com-д бүртгүүлнэ (мэдэгдэл хүлээн авах имэйлээрээ).
+2. **API Keys** → **Create API key**: нэр `portfolio`, Permission **Sending access**, Domain **All domains**
+   (домэйн нэмсний дараа `munkhly.com`-оор хязгаарлаж болно). Түлхүүрийг хуулна (`re_` -ээр эхэлнэ, дахин харагдахгүй).
+3. Vercel → portfolio → Settings → Environment Variables (**Production**):
+   - `RESEND_API_KEY` = хуулсан түлхүүр (Sensitive асаана)
+   - `CONTACT_NOTIFY_TO` = мэдэгдэл авах имэйл (1-р алхмын Resend бүртгэлийн имэйл)
+4. Redeploy (Deployments → сүүлийнх → Redeploy). Маягтаар туршиж үзнэ.
+
+Анхдагч илгээгч нь Resend-ийн туршилтын `onboarding@resend.dev`: зөвхөн Resend бүртгэлийн имэйл рүү илгээнэ.
+Өөр хаяг руу авах, эсвэл `munkhly.com`-оос илгээх бол домэйнээ баталгаажуулна:
+
+5. Resend → **Domains** → **Add domain** → `munkhly.com` (Region: Tokyo эсвэл ойрын).
+6. Resend-ийн харуулсан DNS бичлэгүүдийг (DKIM TXT, SPF MX ба TXT; `send` дэд домэйн дээр) Cloudflare → DNS → Records-д
+   яг ижил нэр, утгаар нэмнэ (Proxy status: **DNS only**). Resend → **Verify DNS records**.
+7. Vercel-д `CONTACT_NOTIFY_FROM` = `munkhly.com <noreply@munkhly.com>` нэмээд redeploy.
+
+Хариулах хаяг нь зочны имэйл тул `noreply@` хаяг руу хариу очихгүй. Нууцлалын хуудсандаа захидлыг Resend-ээр
+дамжуулж танд мэдэгддэгийг нэг өгүүлбэрээр дурдахыг зөвлөж байна.
