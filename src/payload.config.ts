@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
+import { Documents } from './collections/Documents'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
 import { PageStats, StatVisitors } from './collections/PageStats'
@@ -77,6 +78,7 @@ export default buildConfig({
     Categories,
     Posts,
     Media,
+    Documents,
     Inquiries,
     Users,
     PageStats,
@@ -125,7 +127,7 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: env.s3Enabled,
-      collections: { media: { prefix: 'media' } },
+      collections: { media: { prefix: 'media' }, documents: { prefix: 'documents' } },
       bucket: env.s3.bucket,
       config: {
         endpoint: env.s3.endpoint,
