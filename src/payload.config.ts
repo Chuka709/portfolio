@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 import { Categories } from './collections/Categories'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
+import { PageStats, StatVisitors } from './collections/PageStats'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Projects } from './collections/Projects'
@@ -52,6 +53,16 @@ export default buildConfig({
         Icon: '/components/admin/BrandGraphics#AdminIcon',
         Logo: '/components/admin/BrandGraphics#AdminLogo',
       },
+      // Өөрийн cookie-гүй статистик (lib/stats): цэсний холбоос, самбарын товч, /admin/stats хуудас.
+      afterNavLinks: ['/components/admin/stats/StatsNavLink#StatsNavLink'],
+      beforeDashboard: ['/components/admin/stats/StatsSummary#StatsSummary'],
+      views: {
+        stats: {
+          Component: '/components/admin/stats/StatsView#StatsView',
+          path: '/stats',
+          meta: { title: 'Статистик' },
+        },
+      },
     },
     meta: {
       titleSuffix: ' · Admin',
@@ -60,7 +71,17 @@ export default buildConfig({
       icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
     },
   },
-  collections: [Pages, Projects, Categories, Posts, Media, Inquiries, Users],
+  collections: [
+    Pages,
+    Projects,
+    Categories,
+    Posts,
+    Media,
+    Inquiries,
+    Users,
+    PageStats,
+    StatVisitors,
+  ],
   globals: [SiteSettings, Brand, Navigation],
   editor: lexicalEditor(),
   localization: {

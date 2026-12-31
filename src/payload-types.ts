@@ -74,6 +74,8 @@ export interface Config {
     media: Media;
     inquiries: Inquiry;
     users: User;
+    'page-stats': PageStat;
+    'stat-visitors': StatVisitor;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +91,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'page-stats': PageStatsSelect<false> | PageStatsSelect<true>;
+    'stat-visitors': StatVisitorsSelect<false> | StatVisitorsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -709,6 +713,27 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-stats".
+ */
+export interface PageStat {
+  id: number;
+  day: string;
+  kind: string;
+  key: string;
+  views: number;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stat-visitors".
+ */
+export interface StatVisitor {
+  id: number;
+  day: string;
+  hash: string;
+  views: number;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -850,6 +875,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'page-stats';
+        value: number | PageStat;
+      } | null)
+    | ({
+        relationTo: 'stat-visitors';
+        value: number | StatVisitor;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1370,6 +1403,25 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-stats_select".
+ */
+export interface PageStatsSelect<T extends boolean = true> {
+  day?: T;
+  kind?: T;
+  key?: T;
+  views?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stat-visitors_select".
+ */
+export interface StatVisitorsSelect<T extends boolean = true> {
+  day?: T;
+  hash?: T;
+  views?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
