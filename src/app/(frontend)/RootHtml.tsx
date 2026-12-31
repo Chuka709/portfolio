@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import React from 'react'
 
 import { t, type Locale } from '@/i18n'
+import { ANALYTICS_SCRIPT, analyticsEnabled } from '@/lib/analytics'
 import { brandCss } from '@/lib/brand'
 import { NAV_LOADER_SCRIPT, SPECULATION_RULES } from '@/lib/navLoader'
 import { getBrand } from '@/lib/queries'
@@ -77,6 +78,7 @@ export async function RootHtml({
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: NAV_LOADER_SCRIPT }} />
         <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION_RULES }} />
+        {analyticsEnabled() && <script dangerouslySetInnerHTML={{ __html: ANALYTICS_SCRIPT }} />}
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       </head>
       <body>

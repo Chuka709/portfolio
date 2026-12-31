@@ -149,3 +149,12 @@ test('/healthz: DB хариулбал 200, кэшлэгдэхгүй, дотоо�
   expect(res.headers()['x-robots-tag']).toContain('noindex')
   expect(res.headers()['x-content-type-options']).toBe('nosniff')
 })
+
+test('статистикийн скрипт Vercel production-оос бусад орчинд алга (консолд 404 гарахгүй)', async ({
+  request,
+}) => {
+  for (const path of ['/', '/work', '/en']) {
+    const html = await (await request.get(path)).text()
+    expect(html, path).not.toContain('/_vercel/insights')
+  }
+})
