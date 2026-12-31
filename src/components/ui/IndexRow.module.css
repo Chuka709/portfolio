@@ -37,6 +37,10 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
+.value {
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
 .end {
   grid-column: 2;
   display: inline-flex;

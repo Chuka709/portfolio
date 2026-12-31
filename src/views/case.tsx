@@ -342,6 +342,11 @@ export async function CaseView({ params, locale }: { params: Params; locale: Loc
                     <div key={r.id ?? i}>
                       <dt>{r.label}</dt>
                       <dd>{r.value}</dd>
+                      {r.source && (
+                        <dd className={styles.source}>
+                          {c.source}: {r.source}
+                        </dd>
+                      )}
                     </div>
                   ))}
                 </dl>

@@ -20,6 +20,8 @@ export type ProjectSummary = {
   stack?: string[]
   category?: CategoryRef | null
   image?: { url?: string | null; alt?: string | null } | null
+  /** Эхний «Үр дүн» мөр, жишээ { value: '14', label: 'салбарт ашиглагддаг' }. */
+  result?: { value: string; label: string } | null
 }
 
 /** Төслийн карт (Төслүүд, нүүрний онцлох хэсэг). Бүхэлдээ нэг холбоос. */
@@ -77,6 +79,11 @@ export function ProjectCard({
         <Icon name="arrow-right" size={16} className={styles.arrow} />
       </H>
       <p className={styles.summary}>{project.summary}</p>
+      {project.result && (
+        <p className={styles.result}>
+          <strong>{project.result.value}</strong> {project.result.label}
+        </p>
+      )}
       {stack && <span className={styles.stack}>{stack}</span>}
     </a>
   )

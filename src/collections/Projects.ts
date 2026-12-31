@@ -342,7 +342,10 @@ export const Projects: CollectionConfig = {
               label: 'Үр дүн',
               type: 'array',
               maxRows: 3,
-              admin: { description: 'Зөвхөн бодит, шалгасан тоо. Хоосон бол сайтад харагдахгүй.' },
+              admin: {
+                description:
+                  'Зөвхөн бодит, шалгасан тоо, эх сурвалжтай нь. Эхнийх нь карт, жагсаалтад гарна. Хоосон бол харагдахгүй.',
+              },
               fields: [
                 { name: 'value', label: 'Тоо', type: 'text', required: true, maxLength: 20 },
                 {
@@ -352,6 +355,13 @@ export const Projects: CollectionConfig = {
                   required: true,
                   localized: true,
                   maxLength: 80,
+                },
+                {
+                  name: 'source',
+                  label: 'Эх сурвалж',
+                  type: 'text',
+                  maxLength: 120,
+                  admin: { placeholder: 'Google Play, 2026.12' },
                 },
               ],
             },

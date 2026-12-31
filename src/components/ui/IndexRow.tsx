@@ -38,6 +38,12 @@ export function IndexRow({
           {project.stack && project.stack.length > 0 && (
             <span className={styles.sub}>{project.stack.join(' · ')}</span>
           )}
+          {project.result && (
+            <span className={styles.sub}>
+              <strong className={styles.value}>{project.result.value}</strong>{' '}
+              {project.result.label}
+            </span>
+          )}
         </span>
         <span className={styles.end}>
           <StatusLabel status={project.status} locale={locale} />
