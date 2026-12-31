@@ -184,8 +184,9 @@
 .panelCta {
   margin-top: var(--space-4);
 }
-/* Хайлт: утсан дээр header-т зай хүрэлцэхгүй тул цэсний мөр, ≥640px-д header-ийн товч. */
-.search {
+/* Хайлт: утсан дээр header-т зай хүрэлцэхгүй тул цэсний мөр, ≥640px-д header-ийн товч.
+   .themeButton-ийн display-ийг дарахын тулд өндөр specificity. */
+.actions .search {
   display: none;
 }
 .panelSearch {
@@ -198,7 +199,7 @@
   cursor: pointer;
 }
 @media (min-width: 640px) {
-  .search {
+  .actions .search {
     display: inline-grid;
   }
   .panelSearch {
