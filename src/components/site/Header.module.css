@@ -184,6 +184,27 @@
 .panelCta {
   margin-top: var(--space-4);
 }
+/* Хайлт: утсан дээр header-т зай хүрэлцэхгүй тул цэсний мөр, ≥640px-д header-ийн товч. */
+.search {
+  display: none;
+}
+.panelSearch {
+  width: 100%;
+  border-inline: 0;
+  border-top: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+@media (min-width: 640px) {
+  .search {
+    display: inline-grid;
+  }
+  .panelSearch {
+    display: none;
+  }
+}
 
 @media (min-width: 1120px) {
   .nav {

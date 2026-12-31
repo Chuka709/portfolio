@@ -417,3 +417,49 @@ test.describe('хуудас шилжих', () => {
     expect(state).toEqual({ loading: '', display: 'grid', anim: 'none' })
   })
 })
+
+test.describe('сайт доторх хайлт', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('Ctrl+K: цонх нээгдэж, кирилл хайлт, ↓ Enter-ээр нээнэ, Esc хаана', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', (m: ConsoleMessage) => m.type() === 'error' && errors.push(m.text()))
+    await page.goto('/', { waitUntil: 'load' })
+    // Хуудас ачаалахад индекс татагдахгүй.
+    let indexLoaded = false
+    page.on('request', (r) => {
+      if (r.url().includes('/search-index/')) indexLoaded = true
+    })
+    expect(indexLoaded).toBe(false)
+    await page.keyboard.press('Control+K')
+    const dialog = page.getByRole('dialog', { name: 'Сайтаас хайх' })
+    await expect(dialog).toBeVisible()
+    const box = dialog.getByRole('combobox')
+    await expect(box).toBeFocused()
+    await box.fill('урхин')
+    await expect(dialog.getByRole('option')).toHaveCount(1)
+    await expect(dialog.getByRole('status')).toHaveText('1 илэрц')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await page.getByRole('button', { name: 'Хайх' }).click()
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('combobox').fill('nomada')
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/work/nomada')
+    expect(errors).toEqual([])
+  })
+
+  test('утас: цэсний «Хайх» мөрөөр нээгдэнэ, хэвтээ гүйлгээгүй', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/en', { waitUntil: 'load' })
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'Search' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Search the site' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('combobox').fill('trap')
+    // Англид нийтлээгүй төсөл индексэд байхгүй.
+    await expect(dialog.getByRole('status')).toHaveText('No results.')
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+    expect(overflow).toBe(false)
+  })
+})

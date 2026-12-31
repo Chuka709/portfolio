@@ -37,6 +37,7 @@ export async function SiteShell({
         cta={site.headerCta}
         name={site.siteName}
         showLangSwitch
+        showSearch
         langAvailable={langAvailable}
       />
       <main id="main" tabIndex={-1}>

@@ -24,6 +24,8 @@ export const RESERVED_SLUGS = [
   'next',
   'static',
   'healthz',
+  'search-index',
+  'og',
 ] as const
 
 const LIVE_PREVIEW_BREAKPOINTS = [
