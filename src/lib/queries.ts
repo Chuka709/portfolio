@@ -4,6 +4,8 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
+import { publicWhere } from '@/lib/pagePaths'
+
 /**
  * Нийтийн хуудас DB-г зөвхөн build ба ISR-ийн үед уншина. Payload-ийн afterChange hook
  * 'projects' tag-ийг шинэчлэхэд л дахин уншина. Зөвхөн нийтлэгдсэн, хэрэгтэй талбарууд.
@@ -18,7 +20,7 @@ export const getPublishedProjects = unstable_cache(
       limit: 50,
       sort: 'order',
       overrideAccess: false,
-      where: { _status: { equals: 'published' } },
+      where: publicWhere(locale),
       select: {
         title: true,
         slug: true,

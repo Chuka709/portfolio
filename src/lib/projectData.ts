@@ -4,7 +4,7 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
-import { type Locale, noFallback } from '@/lib/pagePaths'
+import { type Locale, noFallback, publicWhere } from '@/lib/pagePaths'
 import type { Project } from '@/payload-types'
 
 /**
@@ -24,10 +24,10 @@ export const getPublishedProject = unstable_cache(
       depth: 1,
       limit: 1,
       overrideAccess: false,
-      where: { slug: { equals: slug }, _status: { equals: 'published' } },
+      where: { slug: { equals: slug }, ...publicWhere(locale) },
       populate: {
         // Холбоотой тэмдэглэлээс зөвхөн жагсаалтад хэрэгтэйг.
-        posts: { title: true, slug: true, publishedAt: true, _status: true },
+        posts: { title: true, slug: true, publishedAt: true, _status: true, publishEn: true },
       },
     })
     const p = docs[0] as Project | undefined

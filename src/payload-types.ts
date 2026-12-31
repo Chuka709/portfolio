@@ -155,6 +155,10 @@ export interface UserAuthOperations {
  */
 export interface Page {
   id: number;
+  /**
+   * Англи хувилбар бэлэн болсон үед сонгоно. Англи нэр хоосон бол англи сайтад харагдахгүй.
+   */
+  publishEn?: boolean | null;
   title: string;
   layout?:
     | (
@@ -284,6 +288,10 @@ export interface FeaturedProjectsBlock {
  */
 export interface Project {
   id: number;
+  /**
+   * Англи хувилбар бэлэн болсон үед сонгоно. Англи нэр, товч тайлбар хоосон бол англи сайтад харагдахгүй.
+   */
+  publishEn?: boolean | null;
   title: string;
   category: number | Category;
   status: 'idea' | 'in-development' | 'prototype' | 'in-use' | 'publishing' | 'paused' | 'archived';
@@ -468,6 +476,10 @@ export interface Media {
  */
 export interface Post {
   id: number;
+  /**
+   * Англи хувилбар бэлэн болсон үед сонгоно. Англи гарчиг хоосон бол англи сайтад харагдахгүй.
+   */
+  publishEn?: boolean | null;
   title: string;
   excerpt?: string | null;
   cover?: (number | null) | Media;
@@ -931,6 +943,7 @@ export interface PayloadMigration {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  publishEn?: T;
   title?: T;
   layout?:
     | T
@@ -1186,6 +1199,7 @@ export interface GalleryBlockSelect<T extends boolean = true> {
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
+  publishEn?: T;
   title?: T;
   category?: T;
   status?: T;
@@ -1282,6 +1296,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
+  publishEn?: T;
   title?: T;
   excerpt?: T;
   cover?: T;

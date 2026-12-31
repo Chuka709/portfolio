@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 
 import { authorsSaveDraftsOnly, isPublisher, isStaff, isWriter, publishedOrStaff } from '@/access'
 import { slugField } from '@/fields/slug'
+import { publishEnField } from '@/fields/publishEn'
 import { httpsUrlField } from '@/fields/url'
 import { enforceProjectTemplate } from '@/hooks/enforceProjectTemplate'
 import { revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
@@ -52,7 +53,7 @@ export const Projects: CollectionConfig = {
   labels: { singular: 'Төсөл', plural: 'Төслүүд' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'status', 'featured', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'category', 'status', 'featured', '_status', 'publishEn', 'updatedAt'],
     group: 'Контент',
     description:
       'Нэгдсэн загварын 14 зүйл (*) бүрэн, зураг бүр зөв хэмжээтэй бол нийтэлж болно. Ноорог хадгалахад заавал биш.',
@@ -84,6 +85,7 @@ export const Projects: CollectionConfig = {
     afterDelete: [revalidateCollectionDelete('projects')],
   },
   fields: [
+    publishEnField('нэр, товч тайлбар'),
     {
       type: 'tabs',
       tabs: [

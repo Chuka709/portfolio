@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 
 import type { NoteSummary } from '@/components/ui/NoteRow'
 import type { CategoryRef } from '@/components/ui/types'
-import { type Locale, noFallback } from '@/lib/pagePaths'
+import { type Locale, noFallback, publicWhere } from '@/lib/pagePaths'
 import { readingMinutes } from '@/lib/siteHelpers'
 import type { Category, Post } from '@/payload-types'
 
@@ -40,7 +40,7 @@ const projectsByNote = async (locale: Locale): Promise<Map<number, ProjectRef[]>
     limit: 100,
     sort: 'order',
     overrideAccess: false,
-    where: { _status: { equals: 'published' }, relatedPosts: { exists: true } },
+    where: { ...publicWhere(locale), relatedPosts: { exists: true } },
     select: { title: true, slug: true, category: true, relatedPosts: true },
     populate: { posts: { slug: true } },
   })
@@ -68,7 +68,7 @@ export const getPublishedNotes = unstable_cache(
         limit: 200,
         sort: '-publishedAt',
         overrideAccess: false,
-        where: { _status: { equals: 'published' }, publishedAt: { exists: true } },
+        where: { ...publicWhere(locale), publishedAt: { exists: true } },
         select: { title: true, slug: true, excerpt: true, publishedAt: true, content: true },
       }),
       projectsByNote(locale),
@@ -108,7 +108,7 @@ export const getPublishedNote = unstable_cache(
       overrideAccess: false,
       where: {
         slug: { equals: slug },
-        _status: { equals: 'published' },
+        ...publicWhere(locale),
         publishedAt: { exists: true },
       },
     })

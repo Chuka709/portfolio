@@ -109,16 +109,19 @@ export const enforceProjectTemplate: CollectionBeforeChangeHook = async ({
   }
   errors.push(...result.mediaErrors)
 
-  // Англи (хоёрдогч) хувилбар.
+  // Англи (хоёрдогч) хувилбар: эхэлсэн, эсвэл «Англиар нийтлэх» сонгосон бол нэр, товч заавал.
+  const publishEn = !!(data as { publishEn?: boolean }).publishEn
   for (const other of SECONDARY_LOCALES) {
     let doc: ProjectLike | null = locale === other ? data : null
     if (!doc && id !== undefined) doc = await loadLocale(req, id, other)
-    if (!doc) continue
-    const gaps = secondaryLocaleGaps(pickLocalized(doc))
+    if (!doc && !publishEn) continue
+    const gaps = secondaryLocaleGaps(pickLocalized(doc ?? {}), publishEn)
     if (gaps.length > 0) {
       errors.push({
-        path: locale === other ? 'summary' : 'title',
-        message: `Англи хувилбар эхэлсэн тул ${gaps.join(', ')} англиар бөглөнө.`,
+        path: locale === other ? 'summary' : 'publishEn',
+        message: publishEn
+          ? `«Англиар нийтлэх» сонгосон тул ${gaps.join(', ')} англиар бөглөнө.`
+          : `Англи хувилбар эхэлсэн тул ${gaps.join(', ')} англиар бөглөнө.`,
       })
     }
   }
