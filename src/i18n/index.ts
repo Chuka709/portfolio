@@ -134,6 +134,8 @@ const mn = {
     notFound: 'Тэмдэглэл олдсонгүй',
     relatedProject: 'Холбоотой төсөл',
     all: '← Бүх тэмдэглэл',
+    rss: 'RSS-ээр дагах',
+    rssTitle: 'Тэмдэглэл (RSS)',
   },
   contact: {
     eyebrow: 'Холбоо барих',
@@ -274,6 +276,8 @@ const en: Dict = {
     notFound: 'Note not found',
     relatedProject: 'Related project',
     all: '← All notes',
+    rss: 'Follow via RSS',
+    rssTitle: 'Notes (RSS)',
   },
   contact: {
     eyebrow: 'Contact',

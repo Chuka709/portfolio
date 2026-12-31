@@ -103,3 +103,27 @@ test('маягт: өөр домэйноос (CSRF) илгээх боломжгү
   expect(r.status).not.toBe(200)
   expect(r.html).not.toMatch(SENT)
 })
+
+test('RSS: монгол feed-д тэмдэглэл, англид англиар нийтлээгүй тэмдэглэл орохгүй', async ({
+  request,
+}) => {
+  const res = await request.get('/notes/rss.xml')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('application/rss+xml')
+  expect(res.headers()['cache-control']).toContain('s-maxage')
+  const xml = await res.text()
+  expect(xml).toContain('<rss version="2.0"')
+  expect(xml).toContain('<link>http://localhost:3100/notes/supabase-free-tier</link>')
+  expect(xml).toContain('<language>mn</language>')
+  expect(xml).not.toContain('secret-note')
+  const en = await (await request.get('/en/notes/rss.xml')).text()
+  expect(en).toContain('<language>en</language>')
+  expect(en).not.toContain('<item>')
+})
+
+test('RSS холбоос тэмдэглэлийн хуудсын head-д', async ({ request }) => {
+  const html = await (await request.get('/notes')).text()
+  expect(html).toMatch(/<link rel="alternate" type="application\/rss\+xml"[^>]*href="[^"]*\/notes\/rss\.xml"/)
+  const en = await (await request.get('/en/notes')).text()
+  expect(en).toMatch(/<link rel="alternate" type="application\/rss\+xml"[^>]*href="[^"]*\/en\/notes\/rss\.xml"/)
+})

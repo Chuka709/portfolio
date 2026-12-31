@@ -32,6 +32,7 @@ export async function pageMetadata({
   ogImage,
   card,
   languages,
+  feed,
 }: {
   locale?: 'mn' | 'en'
   seo?: Seo
@@ -44,6 +45,8 @@ export async function pageMetadata({
   card?: string
   /** hreflang: хоёр хэл хоёулаа байгаа үед л (орчуулаагүй хуудсыг заахгүй). */
   languages?: { mn?: string; en?: string }
+  /** RSS: <link rel="alternate" type="application/rss+xml">. */
+  feed?: { url: string; title: string }
 }): Promise<Metadata> {
   const t = seo?.title || title || undefined
   const d = seo?.description || description || undefined
@@ -64,6 +67,7 @@ export async function pageMetadata({
       ...(languages?.mn && languages?.en
         ? { languages: { mn: languages.mn, en: languages.en, 'x-default': languages.mn } }
         : {}),
+      ...(feed ? { types: { 'application/rss+xml': [feed] } } : {}),
     },
     openGraph: {
       ...(t ? { title: t } : {}),

@@ -48,6 +48,7 @@ export async function noteMetadata(params: NoteParams, locale: Locale): Promise<
     path: localePath(locale, path),
     card: ogPath(locale, 'notes', note.post.slug),
     languages: other ? { mn: path, en: localePath('en', path) } : undefined,
+    feed: { url: localePath(locale, '/notes/rss.xml'), title: t(locale).notes.rssTitle },
   })
   return {
     ...meta,

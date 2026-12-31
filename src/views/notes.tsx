@@ -21,6 +21,7 @@ export function notesMetadata(locale: Locale): Promise<Metadata> {
     path: localePath(locale, '/notes'),
     card: ogPath(locale, 'notes'),
     languages: { mn: '/notes', en: '/en/notes' },
+    feed: { url: localePath(locale, '/notes/rss.xml'), title: n.rssTitle },
   })
 }
 
@@ -50,6 +51,11 @@ export async function NotesView({ locale }: { locale: Locale }) {
       <p className="eyebrow">{d.notes.eyebrow}</p>
       <h1 className={`display ${styles.title} rise-t`}>{d.notes.title}</h1>
       <p className="lead">{d.notes.description}</p>
+      <p className={styles.rss}>
+        <a href={localePath(locale, '/notes/rss.xml')} type="application/rss+xml">
+          {d.notes.rss}
+        </a>
+      </p>
       {notes.length === 0 ? (
         <p className={styles.empty}>{d.notes.empty}</p>
       ) : (
