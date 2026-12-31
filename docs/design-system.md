@@ -13,7 +13,7 @@
 | Өнгө      | `--bg --surface --card --line --line-strong --ink --muted --on-ink* --focus --danger`                    |
 | Ангилал   | `--cat-{system,map,game,content}`, `-bg`, текстэнд `-text` (map, game, content бараан хувилбартай)       |
 | Үсэг      | `--text-display` 40→96, `--text-h1` 40→72, `--text-h2` 28→44, `--text-h3` 20, `--text-lead`, `--text-xs` |
-| Зай       | `--space-1..10` = 4, 8, 12, 16, 24, 32, 48, 64, 96, 144; `--section-y` 48→144                            |
+| Зай       | `--space-1..10` = 4, 8, 12, 16, 24, 32, 48, 64, 96, 144; `--section-y` 48→96                             |
 | Layout    | `--max-w` 1280, `--gutter` 20/32/48, `--cols` 4/8/12 (`.grid`)                                           |
 | Булан     | `--radius-pill` 999, `--radius-control` 10, `--radius-field`/`--radius-img` 12, `--radius-card` 16       |
 | Хөдөлгөөн | `--dur-fast` 150, `--dur-base` 250, `--dur-page` 400, `--dur-slow` 600, `--ease-out`                     |
