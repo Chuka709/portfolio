@@ -151,7 +151,9 @@ export function SearchDialog({
           <input
             ref={input}
             className={styles.input}
-            type="search"
+            // type="text": Chrome-д «search» талбарт Esc эхлээд текстийг цэвэрлэж, цонхыг хаадаггүй.
+            type="text"
+            inputMode="search"
             role="combobox"
             aria-label={labels.title}
             aria-expanded={results.length > 0}
@@ -162,7 +164,7 @@ export function SearchDialog({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            enterKeyHint="go"
+            enterKeyHint="search"
             maxLength={80}
             value={query}
             onChange={(e) => {

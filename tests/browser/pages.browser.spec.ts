@@ -424,12 +424,13 @@ test.describe('сайт доторх хайлт', () => {
   test('Ctrl+K: цонх нээгдэж, кирилл хайлт, ↓ Enter-ээр нээнэ, Esc хаана', async ({ page }) => {
     const errors: string[] = []
     page.on('console', (m: ConsoleMessage) => m.type() === 'error' && errors.push(m.text()))
-    await page.goto('/', { waitUntil: 'load' })
     // Хуудас ачаалахад индекс татагдахгүй.
     let indexLoaded = false
     page.on('request', (r) => {
       if (r.url().includes('/search-index/')) indexLoaded = true
     })
+    await page.goto('/', { waitUntil: 'load' })
+    await page.locator('button[aria-keyshortcuts][data-ready]').waitFor({ state: 'attached' })
     expect(indexLoaded).toBe(false)
     await page.keyboard.press('Control+K')
     const dialog = page.getByRole('dialog', { name: 'Сайтаас хайх' })
@@ -452,6 +453,7 @@ test.describe('сайт доторх хайлт', () => {
   test('утас: цэсний «Хайх» мөрөөр нээгдэнэ, хэвтээ гүйлгээгүй', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/en', { waitUntil: 'load' })
+    await page.locator('button[aria-keyshortcuts][data-ready]').waitFor({ state: 'attached' })
     await page.getByRole('button', { name: 'Open menu' }).click()
     await page.getByRole('button', { name: 'Search' }).click()
     const dialog = page.getByRole('dialog', { name: 'Search the site' })
